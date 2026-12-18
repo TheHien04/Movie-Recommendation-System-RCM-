@@ -17,6 +17,14 @@ A bilingual movie discovery app and Machine Learning course project. Cinemate co
 
 ---
 
+## Contents
+
+**Product:** [Overview](#product) · [Screenshots](#screenshots) · [Technology stack](#technology-stack) · [Recommendation design](#recommendation-design) · [Evaluation](#evaluation)
+
+**Development:** [Repository layout](#repository-layout) · [Run locally](#run-locally) · [Quality checks](#quality-checks)
+
+**Release:** [Deploy](#deploy) · [Security](#security) · [Project documents](#project-documents) · [License](#license)
+
 ## Product
 
 Cinemate helps a viewer move from “what should we watch?” to a short, explainable list of films from a catalog of about 500 titles. The interface supports Vietnamese and English. OpenAI and TMDB credentials are optional; core discovery falls back to local models and catalog data.
@@ -29,6 +37,15 @@ Cinemate helps a viewer move from “what should we watch?” to a short, explai
 - Save a watchlist, rate films, and use those signals to personalize later picks.
 - Compare Hybrid v3 with the RAG path, explore moods and genres, and compare titles.
 - Browse posters and streaming providers by selected country when TMDB is configured.
+
+## Technology stack
+
+| Area | Technologies |
+|:--|:--|
+| Web client | React 19, TypeScript 6, Vite 8, Tailwind CSS 4 |
+| API | Python 3.11, Flask 3, Flask-SQLAlchemy, Alembic |
+| Recommendation | scikit-learn TF-IDF, hybrid ranking, MMR diversification; optional Sentence-Transformers and catalog-grounded RAG |
+| Persistence and hosting | SQLite for local development, PostgreSQL and Redis-compatible rate limiting on Render |
 
 ## Screenshots
 
@@ -114,20 +131,29 @@ The active frontend and API are kept in separate `web/` and `backend/` modules. 
 
 ## Run locally
 
-**Requirements:** Python 3.11+, Node.js 22+, npm.
+**Requirements:** Python 3.11+, Node.js 22.12+, npm, and Git. Vite 8 also supports Node.js 20.19+.
 
 ```bash
 # From the repository root
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
+```
 
-# Backend terminal
+Run each section in a separate terminal, starting from the repository root.
+
+**Terminal 1 — backend**
+
+```bash
+source .venv/bin/activate
 cd Movie_Recommend_System/backend
-cp .env.example .env       # local-only settings; never commit .env
-python app.py              # http://127.0.0.1:5001
+cp .env.example .env  # local settings; never commit .env
+python app.py         # http://127.0.0.1:5001
+```
 
-# Frontend terminal
+**Terminal 2 — frontend**
+
+```bash
 cd Movie_Recommend_System/web
 npm ci
 VITE_API_PROXY_TARGET=http://127.0.0.1:5001 npm run dev -- --host 127.0.0.1
@@ -137,29 +163,64 @@ The backend defaults to SQLite for development. Set `DATABASE_URL` if you want a
 
 ### Recreate the screenshots
 
-Start the local API with a disposable database on port `5051`, then start Vite on port `5188` with `VITE_API_PROXY_TARGET=http://127.0.0.1:5051`. From `Movie_Recommend_System/web`, run:
+Use a disposable local database and leave both services running while Playwright captures the pages. These commands need no TMDB or OpenAI key.
+
+**Terminal 1 — API on port `5051`**
 
 ```bash
+cd Movie_Recommend_System/backend
+source ../../.venv/bin/activate
+FLASK_ENV=testing \
+SECRET_KEY=cinemate-local-showcase-secret-key-32-bytes \
+DATABASE_URL=sqlite:////tmp/cinemate-showcase.sqlite \
+CORS_ORIGINS=http://127.0.0.1:5188,http://localhost:5188 \
+FRONTEND_URL=http://127.0.0.1:5188 \
+PORT=5051 \
+python app.py
+```
+
+**Terminal 2 — Vite on port `5188`**
+
+```bash
+cd Movie_Recommend_System/web
+VITE_API_PROXY_TARGET=http://127.0.0.1:5051 npm run dev -- --host 127.0.0.1 --port 5188 --strictPort
+```
+
+**Terminal 3 — capture**
+
+```bash
+cd Movie_Recommend_System/web
 npm run capture:screenshots
 ```
 
-The capture script only accepts `localhost` or `127.0.0.1`; it creates a random local `.test` account and writes screenshots to `docs/screenshots/`.
+The capture script only accepts `localhost` or `127.0.0.1`; it creates a random local `.test` account and writes English-language screenshots to `docs/screenshots/`. After capture, press `Ctrl+C` in Terminals 1 and 2, then remove the disposable database if you no longer need it:
+
+```bash
+rm -f /tmp/cinemate-showcase.sqlite
+```
 
 ## Quality checks
 
-```bash
-# Backend
-cd Movie_Recommend_System/backend
-ruff check app tests scripts --config ../../pyproject.toml
-pytest -q --cov=app --cov-fail-under=45
+Run these commands from the repository root after installing the development dependencies and running `npm ci`.
 
-# Frontend
-cd Movie_Recommend_System/web
-npm run lint
-npm run test
-npm run build
-npx playwright install chromium
-npm run test:e2e
+```bash
+source .venv/bin/activate
+set -e
+
+(
+  cd Movie_Recommend_System/backend
+  ruff check app tests scripts --config ../../pyproject.toml
+  pytest -q --cov=app --cov-fail-under=45
+)
+
+(
+  cd Movie_Recommend_System/web
+  npm run lint
+  npm run test
+  npm run build
+  npm run test:e2e:install
+  npm run test:e2e
+)
 ```
 
 Playwright starts isolated local API and frontend servers for end-to-end flows. The test suite includes the Movie Night route and group-pick flow so Vite proxy changes cannot silently capture that frontend route.
