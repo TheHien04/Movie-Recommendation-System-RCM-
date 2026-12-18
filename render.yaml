@@ -18,7 +18,7 @@ services:
     runtime: python
     plan: free
     buildCommand: bash deploy/render-build-unified.sh
-    startCommand: cd Movie_Recommend_System/backend && gunicorn -b 0.0.0.0:$PORT -w 1 --threads 2 --timeout 180 --preload app:app
+    startCommand: cd Movie_Recommend_System/backend && gunicorn -b 0.0.0.0:$PORT -w 1 --threads 2 --timeout 180 --preload 'app:create_app()'
     healthCheckPath: /api/health/live
     envVars:
       - key: PYTHON_VERSION
