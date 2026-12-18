@@ -11,7 +11,7 @@ A bilingual movie discovery app and Machine Learning course project. Cinemate co
 [![CI](https://github.com/TheHien04/Movie-Recommendation-System-RCM-/actions/workflows/ci.yml/badge.svg)](https://github.com/TheHien04/Movie-Recommendation-System-RCM-/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-![Cinemate home screen](docs/screenshots/01-home.jpg)
+![English-language Cinemate home screen with colorful movie-night mascots](docs/screenshots/01-home.jpg)
 
 </div>
 
@@ -32,23 +32,23 @@ Cinemate helps a viewer move from “what should we watch?” to a short, explai
 
 ## Screenshots
 
-These are fresh captures of the local app using a disposable SQLite database and a synthetic `.test` account. They contain no production account data or API credentials.
+These English-language captures show the product UI and key user flows. They were made against the local app with a disposable SQLite database and a synthetic `.test` account; they contain no production account data or API credentials. The product itself remains available in both English and Vietnamese.
 
 | Discover | Search |
 |:--:|:--:|
-| ![Vietnamese home page with Cinemate mascots and discovery shortcuts](docs/screenshots/01-home.jpg) | ![Catalog search results with save controls](docs/screenshots/02-search.jpg) |
+| ![English home page with Cinemate mascots and discovery shortcuts](docs/screenshots/01-home.jpg) | ![English catalog search results with save controls](docs/screenshots/02-search.jpg) |
 
 | AI recommendations | Group movie night |
 |:--:|:--:|
-| ![Natural-language chat recommendations](docs/screenshots/03-ai-chat.jpg) | ![Movie Night group taste form and shared picks](docs/screenshots/04-movie-night.jpg) |
+| ![Natural-language film recommendations in the English chat interface](docs/screenshots/03-ai-chat.jpg) | ![English Movie Night group taste form and shared picks](docs/screenshots/04-movie-night.jpg) |
 
 | Model comparison | Personalization |
 |:--:|:--:|
-| ![Hybrid v3 and RAG results side by side](docs/screenshots/05-model-comparison.jpg) | ![Signed-in profile with watchlist and rating progress](docs/screenshots/07-profile.jpg) |
+| ![Hybrid v3 and RAG results side by side with English labels](docs/screenshots/05-model-comparison.jpg) | ![Signed-in English profile with watchlist and rating progress](docs/screenshots/07-profile.jpg) |
 
 | Saved films | Mobile layout |
 |:--:|:--:|
-| ![Watchlist with a saved film](docs/screenshots/06-watchlist.jpg) | ![Cinemate mobile home layout](docs/screenshots/08-mobile-home.jpg) |
+| ![English watchlist with a saved film](docs/screenshots/06-watchlist.jpg) | ![English Cinemate home layout at a mobile viewport](docs/screenshots/08-mobile-home.jpg) |
 
 ## Recommendation design
 

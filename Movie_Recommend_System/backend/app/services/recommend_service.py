@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import difflib
 import os
-import re
 from functools import lru_cache
 from typing import List, Tuple
 
@@ -14,7 +13,11 @@ from dotenv import load_dotenv
 from app.data.catalog_filter import filter_local_movies
 from app.data.movie_repository import get_dataframe
 from app.ml.hybrid import HybridRecommender
-from app.services.nlp_service import extract_reference_titles, extract_requirements
+from app.services.nlp_service import (
+  extract_reference_titles,
+  extract_requirements,
+  is_vietnamese_text,
+)
 
 load_dotenv()
 TMDB_API_KEY = os.getenv("TMDB_API_KEY")
@@ -84,9 +87,7 @@ def _top_rated_catalog_movies(limit: int = 5, user_input: str = "") -> List[dict
   rated = df[pd.to_numeric(df["imdbRating"], errors="coerce").fillna(0) > 0]
   rated = rated.sort_values("imdbRating", ascending=False, kind="mergesort")
   rated = rated.drop_duplicates("Title", keep="first").head(limit)
-  vietnamese = bool(re.search(r"[à-ỹđĐ]", user_input, flags=re.IGNORECASE)) or any(
-    word in user_input.casefold() for word in ("phim", "gợi ý", "xem gì", "tui", "mình")
-  )
+  vietnamese = is_vietnamese_text(user_input)
   return [
     {
       "title": row["Title"],

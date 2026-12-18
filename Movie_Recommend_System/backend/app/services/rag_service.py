@@ -1,10 +1,14 @@
 """RAG: retrieve relevant movies then generate natural-language answer."""
 import json
 import os
-import re
 
 from app.services.movie_service import get_movie_details
-from app.services.nlp_service import OPENAI_MODEL, extract_requirements, get_openai_client
+from app.services.nlp_service import (
+  OPENAI_MODEL,
+  extract_requirements,
+  get_openai_client,
+  is_vietnamese_text,
+)
 from app.services.recommend_service import get_movie_recommendations, get_retrieval_engine
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
@@ -45,19 +49,13 @@ def rag_recommend(user_input: str, top_n: int = 5) -> dict:
   }
 
 
-def _is_vietnamese(text: str) -> bool:
-  return bool(re.search(r"[à-ỹđĐ]", text, flags=re.IGNORECASE)) or any(
-    word in text.casefold() for word in ("phim", "giống", "gợi ý", "tui", "mình")
-  )
-
-
 def _generate_answer(user_input: str, context_lines: list[dict]) -> str:
   if not context_lines:
-    if _is_vietnamese(user_input):
+    if is_vietnamese_text(user_input):
       return "Mình chưa tìm được phim phù hợp trong danh mục. Thử thêm thể loại, diễn viên hoặc một phim bạn thích nhé."
     return "I couldn't find a close match in this catalog. Try a genre, actor, or a movie you like."
   if not OPENAI_API_KEY:
-    if _is_vietnamese(user_input):
+    if is_vietnamese_text(user_input):
       return "Các lựa chọn này khớp với thể loại hoặc phim mẫu bạn đưa ra, dựa trên dữ liệu trong danh mục."
     return "These picks match the genre or reference you gave, based on the catalog details."
 
@@ -84,6 +82,6 @@ def _generate_answer(user_input: str, context_lines: list[dict]) -> str:
 
 
 def _generate_answer_fallback(user_input: str) -> str:
-  if _is_vietnamese(user_input):
+  if is_vietnamese_text(user_input):
     return "Các lựa chọn này khớp với thể loại hoặc phim mẫu bạn đưa ra, dựa trên dữ liệu trong danh mục."
   return "These picks match the genre or reference you gave, based on the catalog details."

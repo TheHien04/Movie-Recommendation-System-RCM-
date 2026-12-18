@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -12,6 +11,7 @@ from app.ml.embeddings import get_semantic_recommender
 from app.ml.mmr import maximal_marginal_relevance
 from app.ml.ncf import NeuralCFRecommender
 from app.ml.svd_cf import SVDCollaborativeRecommender
+from app.services.nlp_service import is_vietnamese_text as _is_vietnamese
 
 DEFAULT_WEIGHTS = {
   # Neural CF is an experimental synthetic-persona model and stays out of the
@@ -26,12 +26,6 @@ DEFAULT_WEIGHTS = {
 }
 
 _WEIGHTS_CACHE: Optional[Dict[str, float]] = None
-
-
-def _is_vietnamese(text: str) -> bool:
-  return bool(re.search(r"[à-ỹđĐ]", text, flags=re.IGNORECASE)) or any(
-    word in text.casefold() for word in ("phim", "giống", "gợi ý", "tui", "mình", "muốn xem")
-  )
 
 
 def _recommendation_explanation(

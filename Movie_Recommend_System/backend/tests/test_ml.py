@@ -7,7 +7,7 @@ BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, BACKEND_DIR)
 
 from app.ml.embeddings import SemanticRecommender
-from app.ml.hybrid import HybridRecommender
+from app.ml.hybrid import HybridRecommender, _recommendation_explanation
 from app.ml.metrics import ndcg_at_k, precision_at_k
 from app.ml.svd_cf import SVDCollaborativeRecommender
 from app.ml.user_cf_core import (
@@ -15,7 +15,7 @@ from app.ml.user_cf_core import (
   recommend_from_item_rating_data,
   recommend_from_rating_data,
 )
-from app.services.nlp_service import _rule_based_extract
+from app.services.nlp_service import _rule_based_extract, is_vietnamese_text
 
 
 def test_rule_based_genre_extraction():
@@ -41,6 +41,15 @@ def test_hybrid_ranking():
   assert len(ranked) <= 5
   assert "title" in ranked[0]
   assert "score" in ranked[0]
+
+
+def test_english_recommendation_explanation_is_not_misclassified_as_vietnamese():
+  query = "mind-bending sci-fi movies like Inception"
+  assert not is_vietnamese_text(query)
+  assert _recommendation_explanation(query, "The Prestige", {}, [], ["Inception"]) == (
+    'Suggested for its content similarity to “Inception”.'
+  )
+  assert is_vietnamese_text("Tìm phim khoa học viễn tưởng giống Inception")
 
 
 def test_ranking_metrics():

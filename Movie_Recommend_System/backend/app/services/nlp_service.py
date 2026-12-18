@@ -46,6 +46,22 @@ GENRE_KEYWORDS = {
   "western": ["western", "cao bồi"],
 }
 
+_VIETNAMESE_DIACRITICS = frozenset(
+  "àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ"
+)
+_VIETNAMESE_CUES = (
+  "phim", "giống", "giong", "gợi ý", "goi y", "tui", "mình", "minh",
+  "muốn xem", "muon xem", "xem gì", "xem gi",
+)
+
+
+def is_vietnamese_text(text: str) -> bool:
+  """Detect Vietnamese without treating ASCII letters as accented characters."""
+  folded = text.casefold()
+  return any(character in _VIETNAMESE_DIACRITICS for character in folded) or any(
+    cue in folded for cue in _VIETNAMESE_CUES
+  )
+
 
 def get_openai_client():
   global _client
