@@ -8,7 +8,11 @@ from dotenv import load_dotenv
 
 from app.data.movie_repository import get_dataframe
 from app.services.movie_service import get_movie_details, get_movie_id_tmdb
-from app.services.nlp_service import extract_requirements
+from app.services.nlp_service import (
+  extract_catalog_title_mentions,
+  extract_reference_titles,
+  extract_requirements,
+)
 from app.services.recommend_service import get_movie_recommendations
 
 load_dotenv()
@@ -35,6 +39,12 @@ def get_movie_details_tmdb(movie_id):
 
 @lru_cache(maxsize=1000)
 def find_exact_match(user_input: str):
+  if extract_reference_titles(user_input):
+    return None
+  mentioned_titles = extract_catalog_title_mentions(user_input)
+  if mentioned_titles:
+    return mentioned_titles[0]
+
   df = get_dataframe()
   normalized_input = user_input.strip().lower()
   matches = difflib.get_close_matches(normalized_input, df["title_lower"].tolist(), n=1, cutoff=0.8)
@@ -72,11 +82,14 @@ def preprocess_input(user_input: str) -> str:
 
 def _format_explanation(breakdown: dict) -> str:
   if not breakdown:
-    return "Hybrid v3 ranked via semantic + SVD + neural CF with MMR diversity."
+    return "Hybrid ranking with semantic search, genre-persona models, and MMR diversity."
   return (
-    f"Hybrid v3: semantic={breakdown.get('semantic', breakdown.get('content', 0))}, "
-    f"svd={breakdown.get('collaborative', 0)}, neural={breakdown.get('neural', 0)}, "
-    f"rule={breakdown.get('rule', 0)}, rating={breakdown.get('rating', 0)}"
+    f"Hybrid v3 weighted contributions: semantic={breakdown.get('semantic', breakdown.get('content', 0))}, "
+    f"genre-persona SVD={breakdown.get('collaborative', 0)}, "
+    f"persona NeuMF={breakdown.get('neural', 0)}, "
+    f"similar-user ratings={breakdown.get('user_cf', 0)}, "
+    f"your activity={breakdown.get('user_signal', 0)}, "
+    f"metadata match={breakdown.get('rule', 0)}, IMDb={breakdown.get('rating', 0)}"
   )
 
 

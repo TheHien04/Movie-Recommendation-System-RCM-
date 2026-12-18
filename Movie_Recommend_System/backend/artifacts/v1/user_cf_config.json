@@ -1,0 +1,12 @@
+{
+  "model": "most_rated_prior",
+  "user_cf_weight": 0.0,
+  "popularity_prior": "rating_count",
+  "validation_dataset": "MovieLens 100K",
+  "validation_protocol": "nested chronological validation within outer training histories",
+  "validation_users": 530,
+  "validation_ndcg_at_5": 0.2684,
+  "selected_user_cf_weight": 0.0,
+  "selection_rule": "within 0.005 NDCG@5, prefer the lower user-CF weight",
+  "note": "Pure user-CF underperformed the most-rated baseline on the 68-title catalog overlap; use the empirical rating-count prior until a fresh validation supports CF."
+}

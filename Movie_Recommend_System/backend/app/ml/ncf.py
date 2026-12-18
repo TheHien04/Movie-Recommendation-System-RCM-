@@ -1,9 +1,7 @@
-"""Neural Collaborative Filtering (NeuMF-style) with PyTorch."""
+"""NeuMF-style scoring over synthetic genre/director personas using PyTorch."""
 from __future__ import annotations
 
 import json
-import os
-from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
@@ -88,7 +86,10 @@ def train_ncf(
   lr: float = 1e-3,
   embed_dim: int = 32,
 ) -> dict:
+  global _NCF_MODEL, _NCF_META
   if not _torch_available():
+    _NCF_MODEL = None
+    _NCF_META = None
     return {"trained": False, "reason": "PyTorch not installed"}
 
   import torch
@@ -99,11 +100,15 @@ def train_ncf(
 
   user_ids, item_ids, labels, user_keys, titles = build_implicit_interactions()
   if len(labels) < 50:
+    _NCF_MODEL = None
+    _NCF_META = None
     return {"trained": False, "reason": "insufficient interactions"}
 
   n_users = len(user_keys)
   n_items = len(titles)
 
+  torch.manual_seed(42)
+  np.random.seed(42)
   model = NeuMFModule(n_users, n_items, embed_dim=embed_dim)
   optimizer = torch.optim.Adam(model.parameters(), lr=lr, weight_decay=1e-5)
   criterion = nn.BCEWithLogitsLoss()
@@ -113,7 +118,8 @@ def train_ncf(
     torch.tensor(item_ids, dtype=torch.long),
     torch.tensor(labels, dtype=torch.float32),
   )
-  loader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
+  generator = torch.Generator().manual_seed(42)
+  loader = DataLoader(dataset, batch_size=batch_size, shuffle=True, generator=generator)
 
   model.train()
   losses = []
@@ -144,6 +150,9 @@ def train_ncf(
     "interactions": int(len(labels)),
   }
   meta_path.write_text(json.dumps(meta), encoding="utf-8")
+  model.eval()
+  _NCF_MODEL = model
+  _NCF_META = meta
   return {"trained": True, **meta}
 
 
@@ -152,12 +161,18 @@ def _load_ncf():
   if _NCF_MODEL is not None:
     return _NCF_MODEL, _NCF_META
 
-  if not _torch_available() or not artifact_store.artifacts_available():
+  if not _torch_available():
     return None, None
 
   model_path, meta_path = _artifact_paths()
   if not model_path.exists() or not meta_path.exists():
     return None, None
+
+  if artifact_store.artifacts_available():
+    manifest = artifact_store.load_manifest()
+    neural_metadata = manifest.get("neural_cf") or {}
+    if neural_metadata.get("trained") is False:
+      return None, None
 
   import torch
 
@@ -172,7 +187,7 @@ def _load_ncf():
 
 
 class NeuralCFRecommender:
-  """Score movies via trained NeuMF for query-matched virtual taste personas."""
+  """Score movies from explicitly matched synthetic genre/director personas."""
 
   def __init__(self):
     self._model = None
@@ -187,26 +202,40 @@ class NeuralCFRecommender:
     self._ensure_loaded()
     return self._model is not None
 
-  def _persona_indices_for_query(self, query: str) -> List[int]:
+  def _persona_indices_for_query(self, query: str, requirements: Optional[dict] = None) -> List[int]:
     self._ensure_loaded()
     if not self._meta:
       return []
-    q = query.lower()
+    q = query.casefold()
+    requirements = requirements or {}
+    requested_genres = {str(g).casefold().strip() for g in requirements.get("genres", [])}
+    requested_directors = {str(d).casefold().strip() for d in requirements.get("directors", [])}
     indices = []
     for idx, key in enumerate(self._meta["user_keys"]):
-      _, persona = key.split(":", 1)
-      if persona in q or any(tok in persona for tok in q.split() if len(tok) > 3):
+      persona_type, persona = key.split(":", 1)
+      persona = persona.casefold().strip()
+      if persona_type == "genre" and (persona in requested_genres or persona in q):
         indices.append(idx)
-    return indices[:8] or [0]
+      elif persona_type == "director" and (
+        persona in q or any(persona in director or director in persona for director in requested_directors)
+      ):
+        indices.append(idx)
+    return indices[:8]
 
-  def recommend_from_query(self, query: str, top_n: int = 30) -> Dict[str, float]:
-    import torch
-
+  def _recommend_for_personas(
+    self,
+    persona_ids: List[int],
+    top_n: int,
+    excluded_titles: Optional[set[str]] = None,
+  ) -> Dict[str, float]:
     self._ensure_loaded()
     if not self._model or not self._meta:
       return {}
+    if not persona_ids:
+      return {}
 
-    persona_ids = self._persona_indices_for_query(query)
+    import torch
+
     titles = self._meta["titles"]
     n_items = len(titles)
     item_tensor = torch.arange(n_items, dtype=torch.long)
@@ -220,10 +249,53 @@ class NeuralCFRecommender:
         scores_acc += probs
 
     scores_acc /= max(len(persona_ids), 1)
-    ranked = np.argsort(scores_acc)[::-1][:top_n]
-    return {titles[i]: float(scores_acc[i]) for i in ranked if scores_acc[i] > 0}
+    excluded = excluded_titles or set()
+    ranked = np.argsort(scores_acc)[::-1]
+    results = {}
+    for idx in ranked:
+      title = titles[idx]
+      if title in excluded or scores_acc[idx] <= 0:
+        continue
+      results[title] = float(scores_acc[idx])
+      if len(results) >= top_n:
+        break
+    return results
+
+  def recommend_from_query(
+    self,
+    query: str,
+    top_n: int = 30,
+    requirements: Optional[dict] = None,
+  ) -> Dict[str, float]:
+    persona_ids = self._persona_indices_for_query(query, requirements)
+    return self._recommend_for_personas(persona_ids, top_n)
 
   def recommend_from_seed_titles(self, seed_titles: Tuple[str, ...], top_n: int = 30) -> Dict[str, float]:
     if not seed_titles:
       return {}
-    return self.recommend_from_query(" ".join(seed_titles), top_n=top_n)
+    self._ensure_loaded()
+    if not self._meta:
+      return {}
+
+
+    persona_lookup = {}
+    for idx, key in enumerate(self._meta["user_keys"]):
+      persona_type, persona = key.split(":", 1)
+      persona_lookup[(persona_type, persona.casefold().strip())] = idx
+
+    df = get_dataframe()
+    seed_rows = df[df["Title"].isin(seed_titles)]
+    persona_ids = set()
+    for _, row in seed_rows.iterrows():
+      for genre in str(row.get("Genre", "")).split(","):
+        idx = persona_lookup.get(("genre", genre.casefold().strip()))
+        if idx is not None:
+          persona_ids.add(idx)
+      director = str(row.get("Director", "")).casefold().strip()
+      idx = persona_lookup.get(("director", director))
+      if idx is not None:
+        persona_ids.add(idx)
+
+    return self._recommend_for_personas(
+      sorted(persona_ids), top_n, excluded_titles=set(seed_titles)
+    )

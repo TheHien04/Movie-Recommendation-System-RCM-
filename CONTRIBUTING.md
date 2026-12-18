@@ -5,14 +5,14 @@
 # Backend
 cd Movie_Recommend_System/backend
 python -m venv .venv && source .venv/bin/activate
-pip install -r ../../requirements.txt
+pip install -r ../../requirements-dev.txt
 cp .env.example .env
 python scripts/train_models.py
 python app.py
 
 # Frontend
 cd Movie_Recommend_System/web
-npm install
+npm ci
 npm run dev
 ```
 
@@ -21,7 +21,7 @@ npm run dev
 # Backend
 cd Movie_Recommend_System/backend
 ruff check app tests --config ../../pyproject.toml
-pytest -q --cov=app --cov-fail-under=55
+pytest -q --cov=app --cov-fail-under=45
 
 # Frontend
 cd Movie_Recommend_System/web

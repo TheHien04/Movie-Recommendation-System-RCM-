@@ -1,4 +1,4 @@
-"""Build implicit user–item interactions for neural collaborative filtering."""
+"""Build synthetic persona–item labels for the optional NeuMF experiment."""
 from __future__ import annotations
 
 import numpy as np
@@ -7,9 +7,9 @@ from app.data.movie_repository import get_dataframe
 
 
 def build_implicit_interactions(min_rating: float = 6.5) -> tuple[np.ndarray, np.ndarray, np.ndarray, list[str], list[str]]:
-  """
-  Virtual users = genre taste personas + director personas.
-  Positive label when a movie matches persona with sufficiently high IMDb score.
+  """Personas are genres/directors; labels combine metadata match and IMDb rating.
+
+  These examples are synthetic training labels, not observed user interactions.
   """
   df = get_dataframe()
   titles = df["Title"].tolist()
@@ -32,8 +32,7 @@ def build_implicit_interactions(min_rating: float = 6.5) -> tuple[np.ndarray, np
   labels: list[float] = []
 
   for user_idx, (ptype, key) in enumerate(personas):
-    for _, row in df.iterrows():
-      movie_idx = titles.index(row["Title"])
+    for movie_idx, (_, row) in enumerate(df.iterrows()):
       rating = float(row.get("imdbRating") or 0)
       if rating <= 0:
         continue
@@ -50,11 +49,10 @@ def build_implicit_interactions(min_rating: float = 6.5) -> tuple[np.ndarray, np
       user_ids.append(user_idx)
       item_ids.append(movie_idx)
 
-  for _, row in df.iterrows():
+  for movie_idx, (_, row) in enumerate(df.iterrows()):
     rating = float(row.get("imdbRating") or 0)
     if rating < 8.0:
       continue
-    movie_idx = titles.index(row["Title"])
     genre_key = str(row.get("Genre", "")).split(",")[0].strip().lower()
     persona_idx = next((i for i, (t, k) in enumerate(personas) if t == "genre" and k == genre_key), None)
     if persona_idx is not None:

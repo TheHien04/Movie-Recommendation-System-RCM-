@@ -3,26 +3,28 @@ import { Link } from 'react-router-dom'
 import { LoaderCircle } from 'lucide-react'
 import { fetchGenres } from '../lib/api'
 import { MovieCard } from '../components/MovieCard'
+import { useI18n } from '../lib/useI18n'
 
 type GenreSection = { name: string; movies: { title: string; poster?: string; overview?: string; imdb_rating?: number }[] }
 
 export function Genres() {
+  const { t } = useI18n()
   const [sections, setSections] = useState<GenreSection[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    document.title = 'Genres — Cinemate'
+    document.title = `${t('genres.title')} — Cinemate`
     fetchGenres()
       .then(setSections)
-      .catch(() => setError('Could not load genres. Make sure the backend is running.'))
+      .catch(() => setError(t('genres.error')))
       .finally(() => setLoading(false))
-  }, [])
+  }, [t])
 
   if (loading) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center gap-2 text-white/60">
-        <LoaderCircle className="animate-spin" size={20} /> Loading genres...
+        <LoaderCircle className="animate-spin" size={20} /> {t('genres.loading')}
       </div>
     )
   }
@@ -30,8 +32,8 @@ export function Genres() {
   if (error || sections.length === 0) {
     return (
       <div className="mx-auto max-w-xl px-4 py-20 text-center">
-        <p className="text-red-300">{error || 'No genre data available.'}</p>
-        <Link to="/" className="mt-4 inline-block text-[#f5c518]">Back to Home</Link>
+        <p className="text-red-300">{error || t('genres.empty')}</p>
+        <Link to="/" className="mt-4 inline-block min-h-11 rounded-full px-4 py-2 text-[#f5c518] hover:bg-white/5">{t('genres.back')}</Link>
       </div>
     )
   }
@@ -39,8 +41,8 @@ export function Genres() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 md:px-6">
       <div className="mb-8">
-        <h1 className="text-4xl font-bold">Browse by Genre</h1>
-        <p className="mt-2 text-white/60">Top-rated picks in each category from our catalog</p>
+        <h1 className="text-4xl font-bold">{t('genres.title')}</h1>
+        <p className="mt-2 text-white/60">{t('genres.subtitle')}</p>
       </div>
 
       {sections.map((section) => (

@@ -3,7 +3,7 @@ import difflib
 from flask import Blueprint, jsonify, request
 
 from app.data.movie_repository import get_dataframe
-from app.ml.embeddings import SemanticRecommender
+from app.ml.embeddings import get_semantic_recommender
 
 search_bp = Blueprint("search", __name__)
 
@@ -16,7 +16,7 @@ def search_movies():
     return jsonify({"results": []})
 
   df = get_dataframe()
-  semantic = SemanticRecommender()
+  semantic = get_semantic_recommender()
   semantic_hits = semantic.recommend_from_query(q, top_n=limit)
 
   fuzzy = difflib.get_close_matches(q.lower(), df["title_lower"].tolist(), n=limit, cutoff=0.5)

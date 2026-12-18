@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
 import { Bookmark, BookmarkCheck } from 'lucide-react'
-import { getWatchlist, isInWatchlist, toggleWatchlist, WATCHLIST_EVENT } from '../lib/watchlist'
-import { toast } from './Toast'
+import { toggleWatchlist } from '../lib/watchlist'
+import { toast } from '../lib/toast'
+import { useIsInWatchlist } from '../lib/useWatchlist'
+import { useI18n } from '../lib/useI18n'
 
 type Props = {
   title: string
@@ -9,43 +10,27 @@ type Props = {
 }
 
 export function SaveWatchlistButton({ title, className = '' }: Props) {
-  const [saved, setSaved] = useState(() => isInWatchlist(title))
-
-  useEffect(() => {
-    setSaved(isInWatchlist(title))
-    const onUpdate = () => setSaved(isInWatchlist(title))
-    window.addEventListener(WATCHLIST_EVENT, onUpdate)
-    return () => window.removeEventListener(WATCHLIST_EVENT, onUpdate)
-  }, [title])
+  const saved = useIsInWatchlist(title)
+  const { t } = useI18n()
 
   async function handleClick() {
     const adding = await toggleWatchlist(title)
-    setSaved(adding)
-    toast(adding ? `Added "${title}" to watchlist` : `Removed "${title}" from watchlist`)
+    toast(`${adding ? t('watchlist.saved') : t('watchlist.removed')}: ${title}`)
   }
 
   return (
     <button
       type="button"
       onClick={handleClick}
-      className={`inline-flex items-center gap-2 rounded-full px-5 py-3 font-medium transition ${
+      aria-pressed={saved}
+      className={`inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-3 font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5c518] ${
         saved
           ? 'bg-emerald-500/20 border border-emerald-400/50 text-emerald-300'
           : 'border border-white/20 hover:border-[#f5c518]/50 hover:bg-white/5'
       } ${className}`}
     >
-      {saved ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
-      {saved ? 'Saved to Watchlist' : 'Add to Watchlist'}
+      {saved ? <BookmarkCheck size={16} aria-hidden="true" /> : <Bookmark size={16} aria-hidden="true" />}
+      {saved ? t('watchlist.remove') : t('watchlist.add')}
     </button>
   )
-}
-
-export function useWatchlistCount() {
-  const [count, setCount] = useState(getWatchlist().length)
-  useEffect(() => {
-    const update = () => setCount(getWatchlist().length)
-    window.addEventListener(WATCHLIST_EVENT, update)
-    return () => window.removeEventListener(WATCHLIST_EVENT, update)
-  }, [])
-  return count
 }

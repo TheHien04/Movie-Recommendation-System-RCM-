@@ -1,3 +1,4 @@
+import re
 from urllib.parse import unquote
 
 from flask import Blueprint, jsonify, request
@@ -71,7 +72,10 @@ def batch_movies():
 def get_movie_info(movie_title):
   try:
     decoded_title = unquote(movie_title)
-    movie = get_movie_details(decoded_title)
+    region = (request.args.get("region") or "VN").strip().upper()
+    if not re.fullmatch(r"[A-Z]{2}", region):
+      region = "VN"
+    movie = get_movie_details(decoded_title, region)
     if movie:
       return jsonify(movie), 200, _cors_headers()
     return jsonify({"error": "Movie not found"}), 404, _cors_headers()

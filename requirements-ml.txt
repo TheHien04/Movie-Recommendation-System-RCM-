@@ -1,0 +1,6 @@
+-r requirements-prod.txt
+
+# Optional model training and embedding generation. Serving uses checked-in
+# artifacts do not require these packages.
+sentence-transformers>=2.7
+torch>=2.0

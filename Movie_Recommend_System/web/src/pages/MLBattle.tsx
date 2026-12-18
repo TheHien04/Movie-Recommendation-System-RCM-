@@ -54,7 +54,7 @@ export function MLBattle() {
 
       {(hybrid.length > 0 || rag.length > 0) && (
         <div className="mt-10 grid gap-8 lg:grid-cols-2">
-          <BattleColumn title="Hybrid v3" subtitle="Transformer + SVD + NeuMF + MMR" movies={hybrid} accent="emerald" />
+          <BattleColumn title="Hybrid v3" subtitle="Semantic + genre personas + MMR" movies={hybrid} accent="emerald" />
           <BattleColumn title="RAG" subtitle="LLM retrieval-augmented generation" movies={rag} accent="violet" />
         </div>
       )}

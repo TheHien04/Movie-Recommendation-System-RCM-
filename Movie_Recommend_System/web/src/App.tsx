@@ -18,32 +18,36 @@ import { Compare } from './pages/Compare'
 import { Leaderboard } from './pages/Leaderboard'
 import { MLBattle } from './pages/MLBattle'
 import { Admin } from './pages/Admin'
+import { MovieNight } from './pages/MovieNight'
 
 export default function App() {
   return (
     <I18nProvider>
-    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || '/'}>
-      <Navbar />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/search" element={<Search />} />
-        <Route path="/genres" element={<Genres />} />
-        <Route path="/chat" element={<Chat />} />
-        <Route path="/watchlist" element={<Watchlist />} />
-        <Route path="/movie/:title" element={<MovieDetail />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/developers" element={<Developers />} />
-        <Route path="/ml" element={<MLStudio />} />
-        <Route path="/moods" element={<Moods />} />
-        <Route path="/compare" element={<Compare />} />
-        <Route path="/leaderboard" element={<Leaderboard />} />
-        <Route path="/ml-battle" element={<MLBattle />} />
-        <Route path="/admin" element={<Admin />} />
-      </Routes>
-      <Footer />
-      <ToastHost />
-      <OnboardingTour />
-    </BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || '/'}>
+        <Navbar />
+        <main id="main-content" tabIndex={-1} className="scroll-mt-24 focus:outline-none">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/search" element={<Search />} />
+            <Route path="/genres" element={<Genres />} />
+            <Route path="/chat" element={<Chat />} />
+            <Route path="/watchlist" element={<Watchlist />} />
+            <Route path="/movie/:title" element={<MovieDetail />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/developers" element={<Developers />} />
+            <Route path="/ml" element={<MLStudio />} />
+            <Route path="/moods" element={<Moods />} />
+            <Route path="/compare" element={<Compare />} />
+            <Route path="/movie-night" element={<MovieNight />} />
+            <Route path="/leaderboard" element={<Leaderboard />} />
+            <Route path="/ml-battle" element={<MLBattle />} />
+            <Route path="/admin" element={<Admin />} />
+          </Routes>
+        </main>
+        <Footer />
+        <ToastHost />
+        <OnboardingTour />
+      </BrowserRouter>
     </I18nProvider>
   )
 }

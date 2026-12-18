@@ -22,6 +22,7 @@ secrets.json
 # Database
 **/cinemate.db
 **/cinemate.db-journal
+Movie_Recommend_System/backend/backups/
 
 # Node
 node_modules/
@@ -36,6 +37,10 @@ dist/
 
 # ML eval artifacts (regenerated in CI)
 Movie_Recommend_System/evaluation_report_*.csv
+Movie_Recommend_System/reports/
+Movie_Recommend_System/data/external/
+Movie_Recommend_System/web/test-results/
+Movie_Recommend_System/web/playwright-report/
 
 # Legacy duplicates — canonical data is backend/data/movie.csv
-# Movie_Recommend_System/frontend/movie.csv
+# archive/legacy-frontend/merged_file_movie.csv

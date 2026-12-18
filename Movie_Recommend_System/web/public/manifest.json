@@ -1,12 +1,12 @@
 {
-  "name": "Cinemate — AI Movie Discovery",
+  "name": "Cinemate — Stories for every mood",
   "short_name": "Cinemate",
-  "description": "Hybrid ML movie recommender with semantic search and personalized feeds",
+  "description": "Discover films for every kind of movie night.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a0a0f",
-  "theme_color": "#f5c518",
+  "background_color": "#17151f",
+  "theme_color": "#17151f",
   "icons": [
-    { "src": "/vite.svg", "sizes": "192x192", "type": "image/svg+xml" }
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }

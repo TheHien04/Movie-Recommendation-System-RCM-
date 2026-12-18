@@ -37,15 +37,35 @@ def get_bearer_token():
   auth = request.headers.get("Authorization", "")
   if auth.startswith("Bearer "):
     return auth[7:]
-  return None
+  return request.cookies.get("cinemate_access")
+
+
+def _trusted_cookie_write_origin() -> bool:
+  origin = request.headers.get("Origin")
+  if not origin:
+    return True
+  from urllib.parse import urlsplit
+
+  allowed_origins = {value.rstrip("/").lower() for value in settings.CORS_ORIGINS}
+  return (
+    urlsplit(origin).netloc.lower() == request.host.lower()
+    or origin.rstrip("/").lower() in allowed_origins
+  )
 
 
 def login_required(f):
   @wraps(f)
   def wrapper(*args, **kwargs):
+    authorization = request.headers.get("Authorization", "")
     token = get_bearer_token()
     if not token:
       return jsonify({"error": "Authentication required"}), 401
+    if (
+      not authorization.startswith("Bearer ")
+      and request.method not in {"GET", "HEAD", "OPTIONS"}
+      and not _trusted_cookie_write_origin()
+    ):
+      return jsonify({"error": "Cross-origin request rejected"}), 403
     try:
       payload = decode_token(token)
       g.user_id = int(payload["sub"])
@@ -63,7 +83,15 @@ def optional_auth(f):
   def wrapper(*args, **kwargs):
     g.user_id = None
     g.user_email = None
+    authorization = request.headers.get("Authorization", "")
     token = get_bearer_token()
+    if (
+      token
+      and not authorization.startswith("Bearer ")
+      and request.method not in {"GET", "HEAD", "OPTIONS"}
+      and not _trusted_cookie_write_origin()
+    ):
+      return jsonify({"error": "Cross-origin request rejected"}), 403
     if token:
       try:
         payload = decode_token(token)

@@ -5,7 +5,7 @@ from flask import Blueprint, jsonify, request
 
 from app.data.movie_repository import get_dataframe
 from app.ml import hybrid_recommender
-from app.ml.embeddings import SemanticRecommender
+from app.ml.embeddings import get_semantic_recommender
 from app.services.movie_service import get_movie_details
 from app.services.top5movie_service import recommend_movies
 
@@ -60,7 +60,7 @@ def compare_movies():
     else:
       movies.append({"title": title, "error": "not found"})
 
-  semantic = SemanticRecommender()
+  semantic = get_semantic_recommender()
   similarity_matrix = []
   if len(movies) >= 2 and all("error" not in m for m in movies):
     for i, a in enumerate(movies):
@@ -95,8 +95,7 @@ def advanced_search():
   df = get_dataframe()
   results = []
 
-  from app.ml.embeddings import SemanticRecommender
-  semantic = SemanticRecommender()
+  semantic = get_semantic_recommender()
   hits = semantic.recommend_from_query(q or genre or "popular movies", top_n=limit * 2)
 
   for title, score in hits.items():

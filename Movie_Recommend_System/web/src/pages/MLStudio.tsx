@@ -20,17 +20,17 @@ export function MLStudio() {
       <div className="mb-8">
         <h1 className="text-4xl font-bold">ML Studio</h1>
         <p className="mt-2 max-w-3xl text-white/60">
-          Production-style recommender stack used in modern ML products: semantic retrieval,
-          collaborative factorization, business rules, diversity re-ranking, and ranking metrics.
+          Catalog recommender using semantic retrieval, synthetic genre personas, metadata rules,
+          diversity re-ranking, and offline ranking metrics.
         </p>
       </div>
 
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
         {[
-          { icon: BrainCircuit, title: 'Transformer CBF', desc: 'Sentence-BERT (MiniLM) + TF-IDF fallback' },
-          { icon: Network, title: 'NeuMF Neural CF', desc: 'PyTorch GMF+MLP collaborative filtering' },
-          { icon: Layers3, title: 'Hybrid v3 Fusion', desc: 'SVD + neural + semantic, grid-search tuned' },
-          { icon: Gauge, title: 'MMR + NDCG Gate', desc: 'Diversity reranking + offline eval in CI' },
+          { icon: BrainCircuit, title: 'Semantic retrieval', desc: 'Sentence-BERT (MiniLM) with TF-IDF inference fallback' },
+          { icon: Network, title: 'NeuMF persona model', desc: 'PyTorch GMF+MLP trained on synthetic genre/director personas' },
+          { icon: Layers3, title: 'Hybrid v3 Fusion', desc: 'Fixed weighted semantic, persona, rating, and rule signals' },
+          { icon: Gauge, title: 'MMR + offline metrics', desc: 'Diversity reranking + query-benchmark metrics' },
         ].map(({ icon: Icon, title, desc }) => (
           <div key={title} className="glass-panel rounded-2xl p-5">
             <Icon className="mb-3 text-[#f5c518]" />

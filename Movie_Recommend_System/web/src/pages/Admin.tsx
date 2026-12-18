@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Shield } from 'lucide-react'
 import { fetchAdminDashboard } from '../lib/api'
@@ -19,23 +19,30 @@ export function Admin() {
   const [data, setData] = useState<Dashboard | null>(null)
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    if (key) void load(key)
-  }, [key])
-
-  async function load(adminKey: string) {
-    setError('')
+  const load = useCallback(async (adminKey: string, isCurrent: () => boolean) => {
     try {
-      setData(await fetchAdminDashboard(adminKey))
+      const dashboard = await fetchAdminDashboard(adminKey)
+      if (!isCurrent()) return
+      setError('')
+      setData(dashboard)
     } catch {
+      if (!isCurrent()) return
       setData(null)
       setError('Invalid admin key or server error')
       setKey('')
     }
-  }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    if (key) void Promise.resolve().then(() => load(key, () => active))
+    return () => { active = false }
+  }, [key, load])
 
   function onSubmit(e: FormEvent) {
     e.preventDefault()
+    setError('')
+    setData(null)
     setKey(input.trim())
   }
 

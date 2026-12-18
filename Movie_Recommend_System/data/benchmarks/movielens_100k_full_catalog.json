@@ -1,0 +1,487 @@
+{
+  "protocol": {
+    "split": "per-user chronological 80/20 boundary without splitting equal timestamps",
+    "minimum_train_ratings": 5,
+    "relevance_threshold_stars": 4.0,
+    "k": 5,
+    "candidate_set": "all MovieLens 100K movies not rated in training",
+    "weight_selection": {
+      "nested_split": "chronological inner 80/20 split within the outer training history",
+      "validation_users": 943,
+      "validation_ratings": 16548,
+      "candidate_cf_weights": [
+        0.0,
+        0.25,
+        0.5,
+        0.75,
+        1.0
+      ],
+      "candidate_popularity_priors": [
+        "rating_count",
+        "positive_count"
+      ],
+      "metric": "mean NDCG@5",
+      "selection_rule": "best mean NDCG; within 0.005, choose lower CF weight, then user-CF, then rating-count prior",
+      "selected_cf_model": "user_cf",
+      "selected_popularity_prior": "positive_count",
+      "selected_cf_weight": 0.25,
+      "validation_ndcg@5_by_model_and_weight": {
+        "user_cf|rating_count|0.00": 0.0679,
+        "user_cf|rating_count|0.25": 0.0706,
+        "user_cf|rating_count|0.50": 0.0679,
+        "user_cf|rating_count|0.75": 0.0069,
+        "user_cf|rating_count|1.00": 0.0038,
+        "user_cf|positive_count|0.00": 0.0786,
+        "user_cf|positive_count|0.25": 0.0838,
+        "user_cf|positive_count|0.50": 0.07,
+        "user_cf|positive_count|0.75": 0.007,
+        "user_cf|positive_count|1.00": 0.0038,
+        "item_cf|rating_count|0.00": 0.0679,
+        "item_cf|rating_count|0.25": 0.0698,
+        "item_cf|rating_count|0.50": 0.0706,
+        "item_cf|rating_count|0.75": 0.053,
+        "item_cf|rating_count|1.00": 0.0005,
+        "item_cf|positive_count|0.00": 0.0786,
+        "item_cf|positive_count|0.25": 0.0801,
+        "item_cf|positive_count|0.50": 0.0827,
+        "item_cf|positive_count|0.75": 0.0515,
+        "item_cf|positive_count|1.00": 0.0005
+      }
+    },
+    "hyperparameter_tuning_on_test": false,
+    "bootstrap_unit": "user; percentile paired bootstrap",
+    "bootstrap_samples": 2000,
+    "seed": 42
+  },
+  "data": {
+    "dataset": "MovieLens 100K",
+    "snapshot": "stable release collected 1997-09 through 1998-04",
+    "source": "GroupLens Research, University of Minnesota",
+    "catalog_scope": "movielens",
+    "catalog_description": "all items in the MovieLens 100K catalog",
+    "raw_ratings": 100000,
+    "mapped_ratings": 100000,
+    "unmapped_ratings": 0,
+    "mapped_movies": 1682,
+    "catalog_unique_title_keys": 1664,
+    "catalog_movies": 1682,
+    "movie_match_rate": 1.0,
+    "users_with_mapped_ratings": 943,
+    "users_evaluated": 943,
+    "users_with_relevant_test_items": 909,
+    "relevant_test_ratings": 9946,
+    "users_skipped_for_short_profiles": 0,
+    "user_cf_coverage": 1.0,
+    "train_ratings": 79346,
+    "test_ratings": 20654,
+    "inner_validation_ratings": 16548,
+    "rating_period_utc": {
+      "start": "1997-09-20T03:05:10+00:00",
+      "end": "1998-04-22T23:10:38+00:00"
+    },
+    "u_data_sha256": "06416e597f82b7342361e41163890c81036900f418ad91315590814211dca490",
+    "u_item_sha256": "553841ebc7de3a0fd0d6b62a204ea30c1e651aacfb2814c7a6584ac52f2c5701",
+    "catalog_sha256": null
+  },
+  "software": {
+    "python": "3.12.14",
+    "scorer": "user_cf_core/recommend_from_rating_data + popularity prior"
+  },
+  "metrics": {
+    "by_model": {
+      "bayesian_mean": {
+        "ndcg@5": {
+          "mean": 0.0414,
+          "ci95_low": 0.0343,
+          "ci95_high": 0.0487,
+          "users": 943
+        },
+        "recall@5": {
+          "mean": 0.0199,
+          "ci95_low": 0.0159,
+          "ci95_high": 0.0245,
+          "users": 943
+        },
+        "precision@5": {
+          "mean": 0.0437,
+          "ci95_low": 0.0367,
+          "ci95_high": 0.0513,
+          "users": 943
+        },
+        "map@5": {
+          "mean": 0.0222,
+          "ci95_low": 0.0175,
+          "ci95_high": 0.0269,
+          "users": 943
+        }
+      },
+      "item_cf_pure": {
+        "ndcg@5": {
+          "mean": 0.0009,
+          "ci95_low": 0.0002,
+          "ci95_high": 0.002,
+          "users": 943
+        },
+        "recall@5": {
+          "mean": 0.0001,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0002,
+          "users": 943
+        },
+        "precision@5": {
+          "mean": 0.0008,
+          "ci95_low": 0.0002,
+          "ci95_high": 0.0019,
+          "users": 943
+        },
+        "map@5": {
+          "mean": 0.0005,
+          "ci95_low": 0.0001,
+          "ci95_high": 0.001,
+          "users": 943
+        }
+      },
+      "most_liked": {
+        "ndcg@5": {
+          "mean": 0.102,
+          "ci95_low": 0.0903,
+          "ci95_high": 0.1138,
+          "users": 943
+        },
+        "recall@5": {
+          "mean": 0.0413,
+          "ci95_low": 0.0359,
+          "ci95_high": 0.047,
+          "users": 943
+        },
+        "precision@5": {
+          "mean": 0.0906,
+          "ci95_low": 0.0802,
+          "ci95_high": 0.1003,
+          "users": 943
+        },
+        "map@5": {
+          "mean": 0.0623,
+          "ci95_low": 0.0542,
+          "ci95_high": 0.0705,
+          "users": 943
+        }
+      },
+      "most_rated": {
+        "ndcg@5": {
+          "mean": 0.0908,
+          "ci95_low": 0.08,
+          "ci95_high": 0.1021,
+          "users": 943
+        },
+        "recall@5": {
+          "mean": 0.0406,
+          "ci95_low": 0.0344,
+          "ci95_high": 0.0468,
+          "users": 943
+        },
+        "precision@5": {
+          "mean": 0.08,
+          "ci95_low": 0.071,
+          "ci95_high": 0.0895,
+          "users": 943
+        },
+        "map@5": {
+          "mean": 0.0543,
+          "ci95_low": 0.0473,
+          "ci95_high": 0.062,
+          "users": 943
+        }
+      },
+      "selected_cf_blended": {
+        "ndcg@5": {
+          "mean": 0.1082,
+          "ci95_low": 0.0953,
+          "ci95_high": 0.1209,
+          "users": 943
+        },
+        "recall@5": {
+          "mean": 0.0431,
+          "ci95_low": 0.0377,
+          "ci95_high": 0.0491,
+          "users": 943
+        },
+        "precision@5": {
+          "mean": 0.0961,
+          "ci95_low": 0.0853,
+          "ci95_high": 0.1071,
+          "users": 943
+        },
+        "map@5": {
+          "mean": 0.0676,
+          "ci95_low": 0.0587,
+          "ci95_high": 0.0764,
+          "users": 943
+        }
+      },
+      "user_cf_pure": {
+        "ndcg@5": {
+          "mean": 0.0039,
+          "ci95_low": 0.0022,
+          "ci95_high": 0.0058,
+          "users": 943
+        },
+        "recall@5": {
+          "mean": 0.0011,
+          "ci95_low": 0.0006,
+          "ci95_high": 0.0017,
+          "users": 943
+        },
+        "precision@5": {
+          "mean": 0.0045,
+          "ci95_low": 0.0025,
+          "ci95_high": 0.0066,
+          "users": 943
+        },
+        "map@5": {
+          "mean": 0.0017,
+          "ci95_low": 0.0009,
+          "ci95_high": 0.0026,
+          "users": 943
+        }
+      }
+    },
+    "paired_user_bootstrap_delta": {
+      "user_cf_pure_minus_most_rated": {
+        "ndcg@5": {
+          "mean": -0.0869,
+          "ci95_low": -0.0979,
+          "ci95_high": -0.0762,
+          "users": 943
+        },
+        "recall@5": {
+          "mean": -0.0395,
+          "ci95_low": -0.0459,
+          "ci95_high": -0.0339,
+          "users": 943
+        },
+        "precision@5": {
+          "mean": -0.0755,
+          "ci95_low": -0.0848,
+          "ci95_high": -0.0662,
+          "users": 943
+        },
+        "map@5": {
+          "mean": -0.0526,
+          "ci95_low": -0.0605,
+          "ci95_high": -0.0453,
+          "users": 943
+        }
+      },
+      "user_cf_pure_minus_most_liked": {
+        "ndcg@5": {
+          "mean": -0.0982,
+          "ci95_low": -0.1098,
+          "ci95_high": -0.0865,
+          "users": 943
+        },
+        "recall@5": {
+          "mean": -0.0402,
+          "ci95_low": -0.0461,
+          "ci95_high": -0.0348,
+          "users": 943
+        },
+        "precision@5": {
+          "mean": -0.0861,
+          "ci95_low": -0.0967,
+          "ci95_high": -0.0764,
+          "users": 943
+        },
+        "map@5": {
+          "mean": -0.0606,
+          "ci95_low": -0.0694,
+          "ci95_high": -0.0526,
+          "users": 943
+        }
+      },
+      "user_cf_pure_minus_bayesian_mean": {
+        "ndcg@5": {
+          "mean": -0.0375,
+          "ci95_low": -0.0449,
+          "ci95_high": -0.0304,
+          "users": 943
+        },
+        "recall@5": {
+          "mean": -0.0188,
+          "ci95_low": -0.0233,
+          "ci95_high": -0.0147,
+          "users": 943
+        },
+        "precision@5": {
+          "mean": -0.0392,
+          "ci95_low": -0.0464,
+          "ci95_high": -0.0318,
+          "users": 943
+        },
+        "map@5": {
+          "mean": -0.0205,
+          "ci95_low": -0.0256,
+          "ci95_high": -0.0158,
+          "users": 943
+        }
+      },
+      "item_cf_pure_minus_most_rated": {
+        "ndcg@5": {
+          "mean": -0.0898,
+          "ci95_low": -0.1012,
+          "ci95_high": -0.079,
+          "users": 943
+        },
+        "recall@5": {
+          "mean": -0.0405,
+          "ci95_low": -0.0469,
+          "ci95_high": -0.0347,
+          "users": 943
+        },
+        "precision@5": {
+          "mean": -0.0791,
+          "ci95_low": -0.0887,
+          "ci95_high": -0.0698,
+          "users": 943
+        },
+        "map@5": {
+          "mean": -0.0538,
+          "ci95_low": -0.0617,
+          "ci95_high": -0.0463,
+          "users": 943
+        }
+      },
+      "item_cf_pure_minus_most_liked": {
+        "ndcg@5": {
+          "mean": -0.1011,
+          "ci95_low": -0.1131,
+          "ci95_high": -0.0891,
+          "users": 943
+        },
+        "recall@5": {
+          "mean": -0.0412,
+          "ci95_low": -0.0472,
+          "ci95_high": -0.0359,
+          "users": 943
+        },
+        "precision@5": {
+          "mean": -0.0897,
+          "ci95_low": -0.0999,
+          "ci95_high": -0.0804,
+          "users": 943
+        },
+        "map@5": {
+          "mean": -0.0618,
+          "ci95_low": -0.0704,
+          "ci95_high": -0.0536,
+          "users": 943
+        }
+      },
+      "item_cf_pure_minus_bayesian_mean": {
+        "ndcg@5": {
+          "mean": -0.0405,
+          "ci95_low": -0.0478,
+          "ci95_high": -0.0335,
+          "users": 943
+        },
+        "recall@5": {
+          "mean": -0.0198,
+          "ci95_low": -0.0242,
+          "ci95_high": -0.0154,
+          "users": 943
+        },
+        "precision@5": {
+          "mean": -0.0428,
+          "ci95_low": -0.0503,
+          "ci95_high": -0.0356,
+          "users": 943
+        },
+        "map@5": {
+          "mean": -0.0218,
+          "ci95_low": -0.0269,
+          "ci95_high": -0.0171,
+          "users": 943
+        }
+      },
+      "selected_cf_blended_minus_most_rated": {
+        "ndcg@5": {
+          "mean": 0.0175,
+          "ci95_low": 0.0101,
+          "ci95_high": 0.0248,
+          "users": 943
+        },
+        "recall@5": {
+          "mean": 0.0025,
+          "ci95_low": -0.0022,
+          "ci95_high": 0.0079,
+          "users": 943
+        },
+        "precision@5": {
+          "mean": 0.0161,
+          "ci95_low": 0.0083,
+          "ci95_high": 0.0238,
+          "users": 943
+        },
+        "map@5": {
+          "mean": 0.0132,
+          "ci95_low": 0.0076,
+          "ci95_high": 0.0191,
+          "users": 943
+        }
+      },
+      "selected_cf_blended_minus_most_liked": {
+        "ndcg@5": {
+          "mean": 0.0062,
+          "ci95_low": 0.0026,
+          "ci95_high": 0.0097,
+          "users": 943
+        },
+        "recall@5": {
+          "mean": 0.0018,
+          "ci95_low": -0.0002,
+          "ci95_high": 0.004,
+          "users": 943
+        },
+        "precision@5": {
+          "mean": 0.0055,
+          "ci95_low": 0.0015,
+          "ci95_high": 0.01,
+          "users": 943
+        },
+        "map@5": {
+          "mean": 0.0053,
+          "ci95_low": 0.0025,
+          "ci95_high": 0.0081,
+          "users": 943
+        }
+      },
+      "selected_cf_blended_minus_bayesian_mean": {
+        "ndcg@5": {
+          "mean": 0.0668,
+          "ci95_low": 0.0551,
+          "ci95_high": 0.0784,
+          "users": 943
+        },
+        "recall@5": {
+          "mean": 0.0232,
+          "ci95_low": 0.016,
+          "ci95_high": 0.0299,
+          "users": 943
+        },
+        "precision@5": {
+          "mean": 0.0524,
+          "ci95_low": 0.0428,
+          "ci95_high": 0.0621,
+          "users": 943
+        },
+        "map@5": {
+          "mean": 0.0453,
+          "ci95_low": 0.0368,
+          "ci95_high": 0.0541,
+          "users": 943
+        }
+      }
+    }
+  },
+  "interpretation": "This is a warm-start collaborative-filtering benchmark on a historical public dataset. The CF/popularity blend is selected on a nested temporal validation split and evaluated on the untouched outer chronological test split. The limited exact title/year catalog overlap does not validate semantic query relevance, cold-start behavior, or current users."
+}

@@ -1,13 +1,15 @@
-import { authHeaders } from './auth'
+import { apiCredentialsMode, authHeaders, hasAuthSession } from './auth'
 import { getApiBase } from './config'
+import { getStoredItem, setStoredItem } from './storage'
 
 const KEY = 'cinemate_ratings'
 
 type RatingMap = Record<string, number>
+export const RATINGS_EVENT = 'cinemate:ratings'
 
 function readLocal(): RatingMap {
   try {
-    const raw = localStorage.getItem(KEY)
+    const raw = getStoredItem(KEY)
     return raw ? (JSON.parse(raw) as RatingMap) : {}
   } catch {
     return {}
@@ -15,8 +17,18 @@ function readLocal(): RatingMap {
 }
 
 function writeLocal(map: RatingMap) {
-  localStorage.setItem(KEY, JSON.stringify(map))
-  window.dispatchEvent(new Event('cinemate:ratings'))
+  setStoredItem(KEY, JSON.stringify(map))
+  window.dispatchEvent(new Event(RATINGS_EVENT))
+}
+
+export function subscribeRatings(onChange: () => void): () => void {
+  if (typeof window === 'undefined') return () => undefined
+  window.addEventListener(RATINGS_EVENT, onChange)
+  window.addEventListener('storage', onChange)
+  return () => {
+    window.removeEventListener(RATINGS_EVENT, onChange)
+    window.removeEventListener('storage', onChange)
+  }
 }
 
 export function getLocalRating(title: string): number | null {
@@ -33,20 +45,22 @@ export async function setMovieRating(title: string, rating: number): Promise<voi
   map[title] = rating
   writeLocal(map)
 
-  const token = authHeaders().Authorization
-  if (!token) return
+  if (!hasAuthSession()) return
 
   await fetch(`${getApiBase()}/api/users/ratings`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...authHeaders() },
+    credentials: apiCredentialsMode(),
     body: JSON.stringify({ movie_title: title, rating }),
   })
 }
 
 export async function syncRatingsFromCloud(): Promise<void> {
-  const token = authHeaders().Authorization
-  if (!token) return
-  const res = await fetch(`${getApiBase()}/api/users/ratings`, { headers: authHeaders() })
+  if (!hasAuthSession()) return
+  const res = await fetch(`${getApiBase()}/api/users/ratings`, {
+    headers: authHeaders(),
+    credentials: apiCredentialsMode(),
+  })
   if (!res.ok) return
   const data = (await res.json()) as { ratings: { movie_title: string; rating: number }[] }
   const map = readLocal()

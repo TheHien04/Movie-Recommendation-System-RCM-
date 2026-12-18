@@ -2,6 +2,7 @@ import os
 
 from flask import Flask
 from flask_cors import CORS
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from app.config.settings import settings, validate_production_config
 from app.errors import register_error_handlers
@@ -13,6 +14,10 @@ def create_app():
   configure_logging(settings.ENV)
   validate_production_config()
   app = Flask(__name__)
+  if settings.ENV == "production":
+    # Render supplies one trusted reverse proxy hop; rate limiting reads the
+    # normalized remote_addr instead of trusting arbitrary X-Forwarded-For.
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
   # ALLOW_ALL_CORS is dev-only escape hatch; never enable in production deploy configs.
   if (
     settings.ENV != "production"
@@ -39,6 +44,7 @@ def create_app():
 
   from app.routes.auth import auth_bp
   from app.routes.b2b import b2b_bp
+  from app.routes.features import features_bp
   from app.routes.feedback import feedback_bp
   from app.routes.genres import genres_bp
   from app.routes.health import health_bp
@@ -48,10 +54,9 @@ def create_app():
   from app.routes.rag import rag_bp
   from app.routes.recommend import recommend_bp
   from app.routes.search import search_bp
+  from app.routes.stats import stats_bp
   from app.routes.tmdb_proxy import tmdb_bp
   from app.routes.trending import trending_bp
-  from app.routes.features import features_bp
-  from app.routes.stats import stats_bp
   from app.routes.users import users_bp
 
   for bp in [

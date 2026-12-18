@@ -1,4 +1,4 @@
-"""Item-based collaborative filtering from genre-user rating matrix."""
+"""Item similarity derived from synthetic genre personas and global ratings."""
 from functools import lru_cache
 
 import numpy as np
@@ -10,8 +10,9 @@ from app.data.movie_repository import get_dataframe
 
 class CollaborativeRecommender:
   """
-  Item-item CF: each genre acts as a virtual user rating movies in that genre
-  with normalized IMDb scores. Similar movies co-rated highly by genre-users.
+  Metadata baseline: each genre acts as a synthetic persona rating movies in
+  that genre with global IMDb scores. Similarity is therefore genre-conditioned,
+  not learned from real user-item behavior.
   """
 
   def __init__(self):

@@ -9,6 +9,10 @@ databases:
     user: cinemate
 
 services:
+  - type: keyvalue
+    name: cinemate-rate-limits
+    plan: free
+    ipAllowList: []
   - type: web
     name: cinemate-live
     runtime: python
@@ -34,6 +38,11 @@ services:
       - key: DATABASE_URL
         fromDatabase:
           name: cinemate-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: cinemate-rate-limits
           property: connectionString
       - key: TMDB_API_KEY
         sync: false

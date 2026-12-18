@@ -15,7 +15,13 @@ def test_implicit_interactions_shape():
   __import__("importlib").util.find_spec("torch") is None,
   reason="PyTorch not installed",
 )
-def test_ncf_train_and_recommend():
+def test_ncf_train_and_recommend(tmp_path, monkeypatch):
+  import app.ml.ncf as ncf_module
+
+  monkeypatch.setenv("ML_ARTIFACT_VERSION", str(tmp_path / "ncf-artifacts"))
+  monkeypatch.setattr(ncf_module, "_NCF_MODEL", None)
+  monkeypatch.setattr(ncf_module, "_NCF_META", None)
+
   from app.ml.ncf import NeuralCFRecommender, train_ncf
 
   report = train_ncf(epochs=2)

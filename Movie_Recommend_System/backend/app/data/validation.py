@@ -23,7 +23,7 @@ class ValidationReport:
 
 def _hash_dataframe(df: pd.DataFrame) -> str:
   payload = df[["Title", "Genre", "imdbRating"]].to_csv(index=False).encode()
-  return hashlib.sha256(payload).hexdigest()[:16]
+  return hashlib.sha256(payload).hexdigest()
 
 
 def validate_movie_dataframe(df: pd.DataFrame) -> ValidationReport:
@@ -42,10 +42,25 @@ def validate_movie_dataframe(df: pd.DataFrame) -> ValidationReport:
     if dupes:
       warnings.append(f"{dupes} duplicate titles detected")
 
-  if "imdbRating" in df.columns:
-    invalid = df[(df["imdbRating"].notna()) & ((df["imdbRating"] < 0) | (df["imdbRating"] > 10))]
-    if not invalid.empty:
-      warnings.append(f"{len(invalid)} rows with imdbRating outside [0, 10]")
+  rating_ranges = {
+    "imdbRating": 10,
+    "rottenRating": 100,
+    "tmdbRating": 10,
+  }
+  for field_name, maximum in rating_ranges.items():
+    if field_name not in df.columns:
+      continue
+    values = pd.to_numeric(df[field_name], errors="coerce")
+    malformed = int((df[field_name].notna() & values.isna()).sum())
+    if malformed:
+      warnings.append(f"{malformed} non-numeric values in {field_name}")
+    invalid = int((values.notna() & ((values < 0) | (values > maximum))).sum())
+    if invalid:
+      warnings.append(f"{invalid} rows with {field_name} outside [0, {maximum}]")
+    if field_name in ("imdbRating", "rottenRating"):
+      zero_count = int((values == 0).sum())
+      if zero_count:
+        warnings.append(f"{zero_count} rows use {field_name}=0; confirm this is an unavailable-value code")
 
   return ValidationReport(
     valid=len(errors) == 0,

@@ -47,5 +47,24 @@ def init_db(app):
   db.init_app(app)
   with app.app_context():
     import app.models  # noqa: F401 — register all tables before create_all
-    db.create_all()
-    _upgrade_schema()
+    if settings.ENV == "production":
+      _run_migrations()
+    else:
+      db.create_all()
+      _upgrade_schema()
+
+
+def _run_migrations():
+  """Apply versioned schema changes before serving production traffic."""
+  from alembic import command
+  from alembic.config import Config
+
+  migration_dir = os.path.join(os.path.dirname(__file__), "..", "migrations")
+  config = Config()
+  config.set_main_option("script_location", os.path.abspath(migration_dir))
+  with db.engine.begin() as connection:
+    if db.engine.dialect.name == "postgresql":
+      # Serialize startup migrations across overlapping production instances.
+      connection.execute(text("SELECT pg_advisory_xact_lock(485882544179)"))
+    config.attributes["connection"] = connection
+    command.upgrade(config, "head")

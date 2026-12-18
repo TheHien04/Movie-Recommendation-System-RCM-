@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import difflib
 import os
+import re
 from functools import lru_cache
 from typing import List, Tuple
 
@@ -10,12 +11,14 @@ import pandas as pd
 import requests
 from dotenv import load_dotenv
 
+from app.data.catalog_filter import filter_local_movies
 from app.data.movie_repository import get_dataframe
 from app.ml.hybrid import HybridRecommender
-from app.services.nlp_service import extract_requirements
+from app.services.nlp_service import extract_reference_titles, extract_requirements
 
 load_dotenv()
 TMDB_API_KEY = os.getenv("TMDB_API_KEY")
+
 
 hybrid = HybridRecommender()
 
@@ -25,62 +28,23 @@ def get_df() -> pd.DataFrame:
   return df
 
 
-@lru_cache(maxsize=500)
-def filter_local_movies(actors: Tuple[str], genres: Tuple[str], directors: Tuple[str]) -> Tuple[str, ...]:
-  df = get_df()
-  mask = pd.Series([True] * len(df))
-
-  if directors:
-    director_mask = pd.Series([False] * len(df))
-    all_directors = set()
-    for director_list in df["Director"].str.split(", "):
-      if isinstance(director_list, list):
-        all_directors.update(director_list)
-    for director_query in directors:
-      closest = difflib.get_close_matches(director_query.lower(), list(all_directors), n=1, cutoff=0.7)
-      if closest:
-        director_mask |= df["Director"].str.contains(closest[0], na=False)
-    mask &= director_mask
-
-  if actors:
-    actor_mask = pd.Series([False] * len(df))
-    all_actors = set()
-    for actor_list in df["Actors"].str.lower().str.split(", "):
-      if isinstance(actor_list, list):
-        all_actors.update(actor_list)
-    for actor in actors:
-      closest = difflib.get_close_matches(actor.lower(), list(all_actors), n=1, cutoff=0.7)
-      if closest:
-        actor_mask |= df["Actors"].str.contains(closest[0], na=False)
-    mask &= actor_mask
-
-  if genres:
-    genre_mask = pd.Series([False] * len(df))
-    all_genres = set()
-    for genre_list in df["Genre"].str.lower().str.split(", "):
-      if isinstance(genre_list, list):
-        all_genres.update(genre_list)
-    for genre in genres:
-      closest = difflib.get_close_matches(genre.lower(), list(all_genres), n=1, cutoff=0.6)
-      if closest:
-        genre_mask |= df["Genre"].str.contains(closest[0], na=False)
-    mask &= genre_mask
-
-  return tuple(df[mask]["Title"].tolist()) if mask.any() else tuple()
+def get_retrieval_engine() -> str:
+  """Expose serving metadata without leaking the recommender instance."""
+  return hybrid.semantic.engine
 
 
 def _local_movies_by_actor(actor_name: str) -> Tuple[str, ...]:
   df = get_df()
   query = actor_name.lower().strip()
-  mask = df["Actors"].str.lower().str.contains(query, na=False)
+  mask = df["Actors"].str.lower().str.contains(query, na=False, regex=False)
   if not mask.any():
     all_actors = set()
-    for actor_list in df["Actors"].str.lower().str.split(", "):
+    for actor_list in df["Actors"].str.lower().str.split(","):
       if isinstance(actor_list, list):
-        all_actors.update(actor_list)
+        all_actors.update(actor.strip() for actor in actor_list if actor.strip())
     closest = difflib.get_close_matches(query, list(all_actors), n=1, cutoff=0.7)
     if closest:
-      mask = df["Actors"].str.lower().str.contains(closest[0], na=False)
+      mask = df["Actors"].str.lower().str.contains(closest[0], na=False, regex=False)
   titles = df[mask].sort_values("imdbRating", ascending=False)["Title"].tolist()
   return tuple(titles[:10])
 
@@ -104,46 +68,67 @@ def get_movies_by_actor(actor_name: str) -> Tuple[str, ...]:
     return local
 
 
-def _ai_fallback_titles(user_input: str) -> List[str]:
-  from app.services.nlp_service import get_openai_client
-
-  df = get_df()
-  prompt = f"""
-  Danh sách phim: {', '.join(df['Title'].tolist()[:200])}
-  Yêu cầu: {user_input}
-  Chỉ trả về tên phim, mỗi dòng một tên.
-  """
-  response = get_openai_client().chat.completions.create(
-    model="gpt-4o-mini",
-    messages=[{"role": "user", "content": prompt}],
-    temperature=0.7,
+def _is_generic_discovery_query(user_input: str) -> bool:
+  text = " ".join(user_input.casefold().split())
+  cues = (
+    "recommend", "suggest", "movie to watch", "movies to watch", "film to watch",
+    "best movie", "best movies", "good movie", "good movies", "top movies",
+    "gợi ý", "đề xuất", "phim hay", "phim đáng xem", "phim nên xem", "xem gì",
+    "xem phim gì", "cho mình phim", "cho tôi phim", "cho tui phim",
   )
-  titles = []
-  for line in response.choices[0].message.content.split("\n"):
-    line = line.strip().lstrip("-•0123456789. ")
-    if not line:
-      continue
-    closest = difflib.get_close_matches(line, df["Title"].tolist(), n=1, cutoff=0.6)
-    if closest:
-      titles.append(closest[0])
-  return list(dict.fromkeys(titles))
+  return any(cue in text for cue in cues)
+
+
+def _top_rated_catalog_movies(limit: int = 5, user_input: str = "") -> List[dict]:
+  df = get_df()
+  rated = df[pd.to_numeric(df["imdbRating"], errors="coerce").fillna(0) > 0]
+  rated = rated.sort_values("imdbRating", ascending=False, kind="mergesort")
+  rated = rated.drop_duplicates("Title", keep="first").head(limit)
+  vietnamese = bool(re.search(r"[à-ỹđĐ]", user_input, flags=re.IGNORECASE)) or any(
+    word in user_input.casefold() for word in ("phim", "gợi ý", "xem gì", "tui", "mình")
+  )
+  return [
+    {
+      "title": row["Title"],
+      "score": round(float(row["imdbRating"]) / 10, 4),
+      "breakdown": {"rating": round(float(row["imdbRating"]) / 10, 4)},
+      "explanation": (
+        "Một lựa chọn được đánh giá cao trong danh mục phim."
+        if vietnamese
+        else "A highest-rated pick from the local catalog."
+      ),
+    }
+    for _, row in rated.iterrows()
+  ]
 
 
 def get_movie_recommendations(user_input: str, requirements: dict, user_id: int | None = None) -> List[dict]:
   actors = tuple(requirements.get("actors", []))
   genres = tuple(requirements.get("genres", []))
   directors = tuple(requirements.get("directors", []))
+  reference_titles = list(extract_reference_titles(user_input))
+
+  if (
+    not user_id
+    and not (actors or genres or directors or reference_titles)
+    and _is_generic_discovery_query(user_input)
+  ):
+    return _top_rated_catalog_movies(user_input=user_input)
 
   rule_titles = list(filter_local_movies(actors, genres, directors))
   for actor in requirements.get("actors", []):
     rule_titles.extend(get_movies_by_actor(actor))
 
-  avoid_titles: List[str] = []
+  avoid_titles: List[str] = list(reference_titles)
+  user_seed_titles: List[str] = []
+  user_cf_scores: dict[str, float] = {}
   if user_id:
+    from app.ml.user_cf import recommend_from_user_ratings
     from app.services.user_signals import get_user_signals
 
     signals = get_user_signals(user_id)
-    rule_titles.extend(signals["seed_titles"])
+    user_cf_scores = recommend_from_user_ratings(user_id)
+    user_seed_titles = signals["seed_titles"]
     avoid_titles = signals["avoid_titles"]
     if signals["genre_weights"] and not genres:
       requirements = dict(requirements)
@@ -156,16 +141,19 @@ def get_movie_recommendations(user_input: str, requirements: dict, user_id: int 
     user_input=user_input,
     requirements=requirements,
     rule_titles=rule_titles,
+    reference_titles=reference_titles,
+    user_seed_titles=user_seed_titles,
     avoid_titles=avoid_titles,
+    user_cf_scores=user_cf_scores,
     top_n=5,
   )
 
   if hybrid_results:
     return hybrid_results
 
-  try:
-    fallback_titles = _ai_fallback_titles(user_input)
-    return [{"title": title, "score": 0.0, "breakdown": {}} for title in fallback_titles[:5]]
-  except Exception:
-    top = df.nlargest(5, "imdbRating")
-    return [{"title": row["Title"], "score": 0.0, "breakdown": {}} for _, row in top.iterrows()]
+  if actors or genres or directors or reference_titles:
+    return []
+
+  if _is_generic_discovery_query(user_input):
+    return _top_rated_catalog_movies(user_input=user_input)
+  return []

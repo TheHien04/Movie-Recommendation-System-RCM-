@@ -1,40 +1,46 @@
 import { Star } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { getLocalRating, setMovieRating } from '../lib/ratings'
+import { useState, useSyncExternalStore } from 'react'
+import { getLocalRating, setMovieRating, subscribeRatings } from '../lib/ratings'
+import { useI18n } from '../lib/useI18n'
 
 type Props = {
   title: string
   size?: number
   showLabel?: boolean
+  onRated?: () => void
 }
 
-export function StarRating({ title, size = 20, showLabel = true }: Props) {
-  const [value, setValue] = useState<number | null>(null)
+export function StarRating({ title, size = 20, showLabel = true, onRated }: Props) {
+  const { t } = useI18n()
+  const value = useSyncExternalStore(
+    subscribeRatings,
+    () => getLocalRating(title),
+    () => null,
+  )
   const [hover, setHover] = useState(0)
 
-  useEffect(() => {
-    setValue(getLocalRating(title))
-    const onUpdate = () => setValue(getLocalRating(title))
-    window.addEventListener('cinemate:ratings', onUpdate)
-    return () => window.removeEventListener('cinemate:ratings', onUpdate)
-  }, [title])
-
   async function rate(stars: number) {
-    setValue(stars)
-    await setMovieRating(title, stars)
+    try {
+      await setMovieRating(title, stars)
+    } catch {
+      // The local rating is saved before cloud sync, so keep it usable offline.
+    } finally {
+      onRated?.()
+    }
   }
 
   return (
     <div className="flex items-center gap-2">
-      <div className="flex" onMouseLeave={() => setHover(0)}>
+      <div className="flex gap-2" role="group" aria-label={t('rating.accessibleLabel')} onMouseLeave={() => setHover(0)}>
         {[1, 2, 3, 4, 5].map((star) => (
           <button
             key={star}
             type="button"
-            aria-label={`Rate ${star} stars`}
+            aria-label={`${t('rating.rateMovie')} ${star}/5`}
+            aria-pressed={value === star}
             onMouseEnter={() => setHover(star)}
             onClick={() => void rate(star)}
-            className="p-0.5 transition hover:scale-110"
+            className="grid min-h-11 min-w-11 place-items-center rounded-lg p-1 transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5c518]"
           >
             <Star
               size={size}
@@ -49,7 +55,7 @@ export function StarRating({ title, size = 20, showLabel = true }: Props) {
       </div>
       {showLabel && (
         <span className="text-sm text-white/50">
-          {value ? `Your rating: ${value}/5` : 'Rate this movie'}
+          {value ? `${t('rating.yourRating')}: ${value}/5` : t('rating.ratePrompt')}
         </span>
       )}
     </div>

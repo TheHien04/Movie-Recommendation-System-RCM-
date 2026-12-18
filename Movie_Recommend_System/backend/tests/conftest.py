@@ -8,7 +8,7 @@ sys.path.insert(0, BACKEND_DIR)
 
 os.environ.setdefault("FLASK_ENV", "testing")
 os.environ["ADMIN_API_KEY"] = "test-admin-key"
-os.environ.setdefault("SECRET_KEY", "test-secret-key-for-ci-only")
+os.environ.setdefault("SECRET_KEY", "test-secret-key-with-at-least-thirty-two-bytes")
 os.environ.setdefault("DATABASE_URL", "sqlite:///:memory:")
 
 

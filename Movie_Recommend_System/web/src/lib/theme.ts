@@ -1,14 +1,16 @@
+import { getStoredItem, setStoredItem } from './storage'
+
 export type Theme = 'dark' | 'light'
 
 const KEY = 'cinemate_theme'
 
 export function getTheme(): Theme {
-  const saved = localStorage.getItem(KEY)
+  const saved = getStoredItem(KEY)
   return saved === 'light' ? 'light' : 'dark'
 }
 
 export function setTheme(theme: Theme) {
-  localStorage.setItem(KEY, theme)
+  setStoredItem(KEY, theme)
   document.documentElement.dataset.theme = theme
   window.dispatchEvent(new Event('cinemate:theme'))
 }

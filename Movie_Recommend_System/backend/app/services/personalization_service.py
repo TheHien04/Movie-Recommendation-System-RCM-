@@ -9,15 +9,13 @@ def get_personalized_feed(user_id=None, limit: int = 8) -> list:
   hybrid = HybridRecommender()
 
   if not user_id:
-    top = df.nlargest(limit, "imdbRating")
-    return [_row_to_card(row) for _, row in top.iterrows()]
+    return _popular_diverse_feed(df, limit)
 
   signals = get_user_signals(user_id)
   genre_weights = signals["genre_weights"]
 
   if not genre_weights and not signals["seed_titles"]:
-    top = df.nlargest(limit, "imdbRating")
-    return [_row_to_card(row) for _, row in top.iterrows()]
+    return _popular_diverse_feed(df, limit)
 
   if genre_weights:
     top_genres = [g for g, _ in genre_weights.most_common(2)]
@@ -52,10 +50,50 @@ def get_personalized_feed(user_id=None, limit: int = 8) -> list:
       break
 
   if not cards:
-    top = df.nlargest(limit, "imdbRating")
-    return [_row_to_card(row) for _, row in top.iterrows()]
+    return _popular_diverse_feed(df, limit)
 
   return cards
+
+
+def _popular_diverse_feed(df, limit: int) -> list:
+  """Use strong catalog ratings while avoiding a starter shelf dominated by one genre."""
+  if limit <= 0:
+    return []
+
+  ranked = df.sort_values("imdbRating", ascending=False)
+  selected = []
+  selected_titles = set()
+  seen_primary_genres = set()
+
+  # First choose the highest-rated film from each primary genre.
+  for _, row in ranked.iterrows():
+    title = row["Title"]
+    genres = [
+      genre.strip().lower()
+      for genre in str(row.get("Genre") or "").split(",")
+      if genre.strip() and genre.strip().lower() != "nan"
+    ]
+    primary_genre = genres[0] if genres else ""
+    if title in selected_titles or not primary_genre or primary_genre in seen_primary_genres:
+      continue
+    selected.append(row)
+    selected_titles.add(title)
+    seen_primary_genres.add(primary_genre)
+    if len(selected) >= limit:
+      break
+
+  # If the catalog has fewer genres than requested, fill remaining slots by rating.
+  if len(selected) < limit:
+    for _, row in ranked.iterrows():
+      title = row["Title"]
+      if title in selected_titles:
+        continue
+      selected.append(row)
+      selected_titles.add(title)
+      if len(selected) >= limit:
+        break
+
+  return [_row_to_card(row) for row in selected]
 
 
 def _row_to_card(row) -> dict:

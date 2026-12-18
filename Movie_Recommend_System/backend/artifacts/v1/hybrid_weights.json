@@ -1,8 +1,9 @@
 {
-  "semantic": 0.32,
-  "collaborative": 0.18,
-  "neural": 0.18,
-  "rule": 0.18,
-  "rating": 0.09,
-  "popularity_penalty": 0.05
+  "semantic": 0.3278688524590164,
+  "collaborative": 0.0819672131147541,
+  "neural": 0.12295081967213115,
+  "rule": 0.2459016393442623,
+  "rating": 0.04098360655737705,
+  "user_cf": 0.0819672131147541,
+  "user_signal": 0.09836065573770492
 }

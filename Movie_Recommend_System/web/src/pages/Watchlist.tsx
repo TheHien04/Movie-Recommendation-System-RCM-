@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { fetchMovieDetails, fetchMoviesBatch } from '../lib/api'
 import type { MovieDetails } from '../lib/api'
@@ -14,20 +14,50 @@ import {
   toggleWatchlist,
   WATCHLIST_EVENT,
 } from '../lib/watchlist'
-import { toast } from '../components/Toast'
-import { useI18n } from '../lib/i18n'
+import { toast } from '../lib/toast'
+import { useI18n } from '../lib/useI18n'
+import { useWatchRegion } from '../lib/region'
 
 type WatchlistItem = { title: string; poster?: string; rating?: number }
 
 export function Watchlist() {
   const { t } = useI18n()
+  const region = useWatchRegion()
   const [params] = useSearchParams()
   const [items, setItems] = useState<WatchlistItem[]>([])
   const [loading, setLoading] = useState(true)
   const [selected, setSelected] = useState<MovieDetails | null>(null)
+  const [selectedTitle, setSelectedTitle] = useState<string | null>(null)
+  const [selectedRegion, setSelectedRegion] = useState(region)
   const [loadingModal, setLoadingModal] = useState(false)
+  const modalRequestId = useRef(0)
 
-  async function loadItems() {
+  useEffect(() => {
+    if (!selectedTitle) return
+    const requestId = ++modalRequestId.current
+    let active = true
+    fetchMovieDetails(selectedTitle, region)
+      .then((details) => {
+        if (active && modalRequestId.current === requestId) {
+          setSelected(details)
+          setSelectedRegion(region)
+        }
+      })
+      .catch(() => {
+        if (active && modalRequestId.current === requestId) {
+          setSelected((current) => current ? { ...current, watch_region: region, watch_providers: [] } : current)
+          setSelectedRegion(region)
+          toast(t('movie.loadFailed'))
+        }
+      })
+      .finally(() => {
+        if (active && modalRequestId.current === requestId) setLoadingModal(false)
+      })
+    return () => { active = false }
+  }, [selectedTitle, region, t])
+
+  const loadItems = useCallback(async (isCurrent: () => boolean = () => true) => {
+    if (!isCurrent()) return
     const titles = getWatchlist()
     if (!titles.length) {
       setItems([])
@@ -37,6 +67,7 @@ export function Watchlist() {
     setLoading(true)
     try {
       const batch = await fetchMoviesBatch(titles)
+      if (!isCurrent()) return
       const byTitle = new Map(batch.map((m) => [m.title, m]))
       setItems(
         titles.map((title) => {
@@ -45,43 +76,55 @@ export function Watchlist() {
         }),
       )
     } catch {
-      setItems(titles.map((title) => ({ title })))
+      if (isCurrent()) setItems(titles.map((title) => ({ title })))
     } finally {
-      setLoading(false)
+      if (isCurrent()) setLoading(false)
     }
-  }
+  }, [])
 
   useEffect(() => {
-    document.title = 'Watchlist — Cinemate'
+    document.title = `${t('watchlist.title')} — Cinemate`
+    let active = true
     const share = params.get('share')
+    const refresh = () => void loadItems(() => active)
     if (share) {
       const titles = decodeWatchlistShare(share)
       if (titles.length) {
         void mergeWatchlistTitles(titles).then((added) => {
-          if (added > 0) toast(`Imported ${added} movie${added !== 1 ? 's' : ''} from share link`)
-          void loadItems()
+          if (!active) return
+          if (added > 0) toast(t('watchlist.imported').replace('{count}', String(added)))
+          refresh()
         })
-        return
       }
     }
-    void loadItems()
-    const onUpdate = () => void loadItems()
-    window.addEventListener(WATCHLIST_EVENT, onUpdate)
-    return () => window.removeEventListener(WATCHLIST_EVENT, onUpdate)
-  }, [params])
-
-  async function openMovie(title: string) {
-    setLoadingModal(true)
-    try {
-      setSelected(await fetchMovieDetails(title))
-    } finally {
-      setLoadingModal(false)
+    void Promise.resolve().then(refresh)
+    window.addEventListener(WATCHLIST_EVENT, refresh)
+    window.addEventListener('storage', refresh)
+    return () => {
+      active = false
+      window.removeEventListener(WATCHLIST_EVENT, refresh)
+      window.removeEventListener('storage', refresh)
     }
+  }, [params, loadItems, t])
+
+  function openMovie(title: string) {
+    modalRequestId.current += 1
+    setSelected(null)
+    setSelectedTitle(title)
+    setSelectedRegion(region)
+    setLoadingModal(true)
+  }
+
+  function closeMovieModal() {
+    modalRequestId.current += 1
+    setSelectedTitle(null)
+    setSelected(null)
+    setLoadingModal(false)
   }
 
   async function remove(title: string) {
     await toggleWatchlist(title)
-    toast(`Removed "${title}" from watchlist`)
+    toast(`${t('watchlist.removed')}: ${title}`)
     void loadItems()
   }
 
@@ -99,19 +142,21 @@ export function Watchlist() {
     a.href = url
     a.download = `cinemate-watchlist.${format}`
     a.click()
-    URL.revokeObjectURL(url)
-    toast(`Exported ${titles.length} movies as ${format.toUpperCase()}`)
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    toast(t('watchlist.exported').replace('{count}', String(titles.length)).replace('{format}', format.toUpperCase()))
   }
 
   async function shareWatchlist() {
     const titles = getWatchlist()
     if (!titles.length) return
-    const url = `${window.location.origin}/watchlist?share=${encodeURIComponent(encodeWatchlistShare(titles))}`
+    const shareUrl = new URL(window.location.href)
+    shareUrl.search = new URLSearchParams({ share: encodeWatchlistShare(titles) }).toString()
+    shareUrl.hash = ''
     try {
-      await navigator.clipboard.writeText(url)
+      await navigator.clipboard.writeText(shareUrl.toString())
       toast(t('share.copied'))
     } catch {
-      toast(url)
+      toast(shareUrl.toString())
     }
   }
 
@@ -119,19 +164,19 @@ export function Watchlist() {
     <div className="mx-auto max-w-7xl px-4 py-10 md:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-bold">My Watchlist</h1>
-          <p className="mt-2 text-white/60">{items.length} movie{items.length !== 1 ? 's' : ''} saved</p>
+          <h1 className="text-4xl font-bold">{t('watchlist.title')}</h1>
+          <p className="mt-2 text-white/60">{t('watchlist.count').replace('{count}', String(items.length))}</p>
         </div>
         {items.length > 0 && (
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => void shareWatchlist()} className="inline-flex items-center gap-2 rounded-xl border border-[#f5c518]/40 px-4 py-2 text-sm text-[#f5c518] hover:bg-[#f5c518]/10">
-              <Share2 size={14} /> {t('share.watchlist')}
+            <button type="button" onClick={() => void shareWatchlist()} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#f5c518]/40 px-4 py-2 text-sm text-[#f5c518] hover:bg-[#f5c518]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5c518]">
+              <Share2 size={14} aria-hidden="true" /> {t('share.watchlist')}
             </button>
-            <button type="button" onClick={() => exportWatchlist('json')} className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm hover:bg-white/5">
-              <Download size={14} /> JSON
+            <button type="button" onClick={() => exportWatchlist('json')} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5c518]">
+              <Download size={14} aria-hidden="true" /> JSON
             </button>
-            <button type="button" onClick={() => exportWatchlist('csv')} className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm hover:bg-white/5">
-              <Download size={14} /> CSV
+            <button type="button" onClick={() => exportWatchlist('csv')} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5c518]">
+              <Download size={14} aria-hidden="true" /> CSV
             </button>
           </div>
         )}
@@ -141,11 +186,11 @@ export function Watchlist() {
         <div className="mt-8"><MovieRailSkeleton count={4} /></div>
       ) : items.length === 0 ? (
         <div className="glass-panel mt-8 rounded-3xl p-10 text-center">
-          <p className="text-lg text-white/80">Your watchlist is empty</p>
-          <p className="mt-2 text-white/50">Tap the bookmark icon on any movie card or open a movie detail page</p>
+          <p className="text-lg text-white/80">{t('watchlist.empty')}</p>
+          <p className="mt-2 text-white/50">{t('watchlist.emptyHelp')}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link to="/" className="rounded-full bg-[#f5c518] px-6 py-3 font-semibold text-black">Browse Home</Link>
-            <Link to="/chat" className="rounded-full border border-white/20 px-6 py-3 hover:bg-white/10">Get AI Picks</Link>
+            <Link to="/" className="inline-flex min-h-11 items-center rounded-full bg-[#f5c518] px-6 py-3 font-semibold text-black">{t('watchlist.browse')}</Link>
+            <Link to="/chat" className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-6 py-3 hover:bg-white/10">{t('watchlist.aiPicks')}</Link>
           </div>
         </div>
       ) : (
@@ -164,14 +209,14 @@ export function Watchlist() {
                   to={`/movie/${encodeURIComponent(item.title)}`}
                   className="flex-1 rounded-xl border border-white/15 py-2 text-center text-sm hover:bg-white/5"
                 >
-                  Details
+                  {t('watchlist.details')}
                 </Link>
                 <button
                   type="button"
                   onClick={() => remove(item.title)}
                   className="flex-1 rounded-xl border border-red-400/30 py-2 text-sm text-red-300 hover:bg-red-500/10"
                 >
-                  Remove
+                  {t('watchlist.removeMovie')}
                 </button>
               </div>
             </div>
@@ -179,7 +224,11 @@ export function Watchlist() {
         </div>
       )}
 
-      <MovieModal movie={selected} loading={loadingModal} onClose={() => setSelected(null)} />
+      <MovieModal
+        movie={selected}
+        loading={loadingModal || Boolean(selectedTitle && selectedRegion !== region)}
+        onClose={closeMovieModal}
+      />
     </div>
   )
 }

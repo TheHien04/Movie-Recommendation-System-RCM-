@@ -1,4 +1,4 @@
-"""Matrix-factorization collaborative filtering with TruncatedSVD."""
+"""TruncatedSVD over synthetic genre personas and global movie ratings."""
 from typing import Dict, List, Tuple
 
 import numpy as np
@@ -12,8 +12,9 @@ from app.ml import artifacts as artifact_store
 
 class SVDCollaborativeRecommender:
   """
-  Build a genre-user rating matrix, factorize with SVD,
-  and recommend from latent taste vectors.
+  Build a genre-persona by movie matrix from global IMDb ratings, factorize it
+  with SVD, and recommend from synthetic genre profiles. This is not trained
+  from real user-item interactions.
   """
 
   def __init__(self, n_components: int = 48):

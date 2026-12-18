@@ -7,13 +7,14 @@ from app.middleware.rate_limit import rate_limit
 
 tmdb_bp = Blueprint("tmdb", __name__)
 BASE_URL = "https://api.themoviedb.org/3/"
-ALLOWED_PREFIXES = ("search/movie", "movie/", "configuration")
+ALLOWED_ENDPOINTS = {"search/movie", "search/company", "configuration"}
+ALLOWED_PREFIXES = ("movie/",)
 
 
 @tmdb_bp.route("/api/tmdb/<path:endpoint>", methods=["GET"])
 @rate_limit(max_requests=40)
 def tmdb_proxy(endpoint):
-  if not any(endpoint.startswith(prefix) for prefix in ALLOWED_PREFIXES):
+  if endpoint not in ALLOWED_ENDPOINTS and not endpoint.startswith(ALLOWED_PREFIXES):
     return jsonify({"error": "Endpoint not allowed"}), 403
 
   api_key = os.getenv("TMDB_API_KEY")

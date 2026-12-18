@@ -1,0 +1,424 @@
+/* Product home: warm, character-led cinema without external art dependencies. */
+.cinemate-hero {
+  border-color: rgba(255, 255, 255, 0.1);
+  background:
+    radial-gradient(ellipse at 78% 42%, rgba(247, 157, 111, 0.13), transparent 34%),
+    radial-gradient(ellipse at 94% 88%, rgba(74, 191, 171, 0.1), transparent 33%),
+    linear-gradient(122deg, #17151f 0%, #191722 54%, #14131b 100%);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.26), inset 0 1px rgba(255, 255, 255, 0.035);
+}
+
+.cinemate-hero-glow {
+  inset: -36% -10% auto auto;
+  width: 34rem;
+  background: radial-gradient(circle, rgba(245, 197, 24, 0.13), transparent 68%);
+}
+
+.cinemate-hero-grid {
+  min-height: 25rem;
+}
+
+.cinemate-hero-title {
+  font-family: var(--font-heading);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.cinemate-hero-art {
+  min-height: 0;
+  flex-direction: column;
+  isolation: isolate;
+  padding: 0.5rem 0.25rem 0;
+}
+
+.cinemate-art-halo {
+  position: absolute;
+  z-index: -1;
+  width: 82%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(2px);
+  pointer-events: none;
+}
+
+.cinemate-art-halo-one {
+  top: 3%;
+  left: 12%;
+  background: radial-gradient(circle, rgba(247, 185, 92, 0.2), rgba(247, 185, 92, 0.035) 54%, transparent 73%);
+  animation: mascot-halo 7s ease-in-out infinite;
+}
+
+.cinemate-art-halo-two {
+  right: 2%;
+  bottom: 7%;
+  width: 54%;
+  background: radial-gradient(circle, rgba(95, 205, 187, 0.16), transparent 70%);
+  animation: mascot-halo 8s ease-in-out -3s infinite;
+}
+
+.cinemate-movie-friends {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: min(100%, 32rem);
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 24px 24px rgba(0, 0, 0, 0.22));
+  animation: mascot-float 6s ease-in-out infinite;
+  user-select: none;
+}
+
+.cinemate-hero-visual {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) 8.75rem;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.cinemate-movie-card-illustration {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 1.2rem;
+  background:
+    radial-gradient(circle at 50% 47%, rgba(245, 197, 24, 0.12), transparent 48%),
+    linear-gradient(152deg, rgba(40, 38, 49, 0.97), rgba(17, 17, 23, 0.97));
+  padding: 0.65rem;
+  color: white;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.3), inset 0 1px rgba(255, 255, 255, 0.08);
+  transform: rotate(2.5deg);
+  animation: movie-card-float 5.6s ease-in-out infinite;
+}
+
+.cinemate-movie-card-topline {
+  display: flex;
+  align-items: center;
+  gap: 0.22rem;
+  margin-bottom: 0.55rem;
+}
+
+.cinemate-movie-card-dot {
+  width: 0.28rem;
+  height: 0.28rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.cinemate-movie-card-brand {
+  margin-left: auto;
+  color: rgba(255, 255, 255, 0.47);
+  font-size: 0.45rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cinemate-movie-card-stage {
+  position: relative;
+  display: grid;
+  min-height: 7.5rem;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(245, 197, 24, 0.15);
+  border-radius: 0.85rem;
+  background:
+    radial-gradient(circle at 50% 52%, rgba(245, 197, 24, 0.18), transparent 47%),
+    linear-gradient(140deg, rgba(245, 197, 24, 0.05), rgba(111, 91, 234, 0.12));
+  color: #f5c518;
+}
+
+.cinemate-movie-card-clapper { filter: drop-shadow(0 8px 12px rgba(245, 197, 24, 0.2)); }
+.cinemate-movie-card-star { position: absolute; top: 0.65rem; right: 0.62rem; color: #ffdb78; }
+
+.cinemate-movie-card-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  padding: 0.6rem 0.1rem 0.1rem;
+}
+
+.cinemate-movie-card-copy span {
+  color: #eac34b;
+  font-size: 0.48rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.cinemate-movie-card-copy strong {
+  color: rgba(255, 255, 255, 0.88);
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.cinemate-mascot-caption {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: -0.35rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 1rem;
+  background: rgba(25, 23, 32, 0.88);
+  padding: 0.62rem 0.95rem 0.62rem 0.7rem;
+  color: white;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(12px);
+}
+
+.cinemate-mascot-caption-icon {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  place-items: center;
+  border-radius: 0.7rem;
+  background: rgba(245, 197, 24, 0.15);
+  color: #f5c518;
+}
+
+.cinemate-mascot-caption strong,
+.cinemate-mascot-caption span span {
+  display: block;
+}
+
+.cinemate-mascot-caption strong {
+  font-family: var(--font-heading);
+  font-size: 0.98rem;
+  line-height: 1.2;
+}
+
+.cinemate-mascot-caption span span {
+  margin-top: 0.1rem;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.7rem;
+}
+
+.home-shortcut {
+  display: flex;
+  min-width: 0;
+  min-height: 5.6rem;
+  align-items: center;
+  gap: 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 1.2rem;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.025));
+  padding: 0.9rem 1rem;
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: none;
+  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+}
+
+.home-shortcut:hover {
+  transform: translateY(-2px);
+  border-color: rgba(245, 197, 24, 0.27);
+  background: rgba(255, 255, 255, 0.075);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.12);
+}
+
+.home-shortcut:focus-visible,
+.home-prompt-card:focus-visible {
+  outline: 2px solid #f5c518;
+  outline-offset: 3px;
+}
+
+.home-shortcut-icon {
+  display: grid;
+  width: 2.65rem;
+  height: 2.65rem;
+  flex: none;
+  place-items: center;
+  border-radius: 0.9rem;
+  background: rgba(245, 197, 24, 0.13);
+  color: #f5c518;
+}
+
+.home-shortcut-violet .home-shortcut-icon { background: rgba(166, 139, 250, 0.16); color: #c4b5fd; }
+.home-shortcut-coral .home-shortcut-icon { background: rgba(251, 130, 123, 0.15); color: #ffaaa1; }
+.home-shortcut-teal .home-shortcut-icon { background: rgba(65, 190, 171, 0.15); color: #79ddcc; }
+
+.home-shortcut-copy { display: block; min-width: 0; flex: 1; }
+.home-shortcut-copy strong { display: block; font-size: 0.9rem; font-weight: 800; line-height: 1.2; }
+.home-shortcut-copy small { display: block; margin-top: 0.25rem; color: rgba(255, 255, 255, 0.56); font-size: 0.72rem; line-height: 1.35; }
+.home-shortcut-arrow { flex: none; color: rgba(255, 255, 255, 0.4); transition: color 180ms ease, transform 180ms ease; }
+.home-shortcut:hover .home-shortcut-arrow { color: #f5c518; transform: translateX(2px); }
+
+.home-section-eyebrow {
+  margin-bottom: 0.2rem;
+  color: #e8bb4e;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.home-prompt-card {
+  display: flex;
+  min-height: 4.1rem;
+  align-items: center;
+  gap: 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 1.1rem;
+  background: linear-gradient(130deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.025));
+  padding: 0.8rem 1rem;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.87rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+
+.home-prompt-card:hover { transform: translateY(-2px); border-color: rgba(245, 197, 24, 0.25); background: rgba(245, 197, 24, 0.055); }
+.home-prompt-sparkle { display: grid; width: 2rem; height: 2rem; flex: none; place-items: center; border-radius: 0.7rem; background: rgba(245, 197, 24, 0.12); color: #f5c518; }
+.home-prompt-card-2 .home-prompt-sparkle { background: rgba(166, 139, 250, 0.15); color: #c4b5fd; }
+.home-prompt-card-3 .home-prompt-sparkle { background: rgba(251, 130, 123, 0.14); color: #ffaaa1; }
+.home-prompt-card-4 .home-prompt-sparkle { background: rgba(65, 190, 171, 0.15); color: #79ddcc; }
+.home-prompt-arrow { flex: none; margin-left: auto; color: #f5c518; opacity: 0.75; transition: transform 180ms ease, opacity 180ms ease; }
+.home-prompt-card:hover .home-prompt-arrow { transform: translateX(2px); opacity: 1; }
+
+.studio-logo-card {
+  min-height: 6.5rem;
+  border-color: rgba(255, 255, 255, 0.08);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.025));
+  padding: 0.8rem;
+}
+
+.studio-logo-frame {
+  height: 3.2rem;
+  background: #fffdf8;
+  padding: 0.35rem 0.55rem;
+}
+
+.studio-wordmark {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.studio-wordmark-lego {
+  border: 2px solid #fff;
+  border-radius: 0.45rem;
+  background: #df292f;
+  padding: 0.2rem 0.62rem;
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 2px 0 #a51d27;
+}
+
+.studio-wordmark-pixar { color: #20202a; font-family: Georgia, serif; font-size: 0.93rem; font-weight: 800; letter-spacing: 0.12em; }
+.studio-wordmark-dreamworks { color: #314a64; font-family: Georgia, serif; font-size: 0.84rem; font-style: italic; font-weight: 700; }
+.studio-wordmark-ghibli { color: #4e7547; font-family: var(--font-heading); font-size: 0.9rem; font-weight: 700; letter-spacing: 0.025em; }
+.studio-wordmark-disney { color: #233b76; font-family: Georgia, serif; font-size: 0.78rem; font-style: italic; font-weight: 700; }
+
+.home-movie-grid {
+  display: grid;
+  grid-auto-columns: 68%;
+  grid-auto-flow: column;
+  gap: 1rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 0.1rem 0.1rem 0.65rem;
+  scroll-padding-inline: 0.1rem;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(245, 197, 24, 0.35) transparent;
+}
+
+.home-movie-grid > * { min-width: 0; scroll-snap-align: start; }
+.home-movie-grid::-webkit-scrollbar { height: 0.35rem; }
+.home-movie-grid::-webkit-scrollbar-thumb { border-radius: 999px; background: rgba(245, 197, 24, 0.35); }
+
+@media (min-width: 640px) {
+  .home-movie-grid { grid-auto-columns: 38%; }
+}
+
+@media (min-width: 1024px) {
+  .home-movie-grid {
+    grid-auto-columns: auto;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow: visible;
+    padding-bottom: 0;
+    scroll-snap-type: none;
+  }
+}
+
+html[data-theme='light'] .cinemate-hero {
+  border-color: rgba(255, 255, 255, 0.1);
+  background:
+    radial-gradient(ellipse at 78% 42%, rgba(247, 157, 111, 0.15), transparent 34%),
+    radial-gradient(ellipse at 94% 88%, rgba(74, 191, 171, 0.12), transparent 33%),
+    linear-gradient(122deg, #17151f 0%, #191722 54%, #14131b 100%);
+}
+
+html[data-theme='light'] .home-shortcut {
+  border-color: rgba(17, 17, 24, 0.1);
+  background: linear-gradient(145deg, #fff, #f8f8fc);
+  color: #272534;
+  box-shadow: 0 8px 26px rgba(31, 41, 55, 0.045);
+}
+
+html[data-theme='light'] .home-shortcut-copy small { color: #626174; }
+html[data-theme='light'] .home-shortcut-arrow { color: rgba(36, 36, 51, 0.45); }
+html[data-theme='light'] .home-prompt-card { border-color: rgba(17, 17, 24, 0.1); background: #fff; color: #303040; }
+html[data-theme='light'] .home-section-eyebrow { color: #8d6d0c; }
+
+@keyframes mascot-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-7px) rotate(-0.5deg); }
+}
+
+@keyframes mascot-halo {
+  0%, 100% { transform: scale(0.97); opacity: 0.74; }
+  50% { transform: scale(1.04); opacity: 1; }
+}
+
+@keyframes movie-card-float {
+  0%, 100% { transform: translateY(0) rotate(2.5deg); }
+  50% { transform: translateY(-5px) rotate(1deg); }
+}
+
+@media (max-width: 1023px) {
+  .cinemate-hero-grid { min-height: unset; }
+  .cinemate-hero-art { max-width: 31rem; }
+}
+
+@media (max-width: 640px) {
+  .cinemate-hero { border-radius: 1.55rem; }
+  .cinemate-hero-art { max-width: 27rem; padding-top: 0; }
+  .cinemate-hero-visual { grid-template-columns: 1fr; gap: 0.2rem; }
+  .cinemate-movie-friends { width: min(100%, 25rem); }
+  .cinemate-movie-card-illustration {
+    display: grid;
+    max-width: 25rem;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.7rem;
+    margin: -0.2rem auto 0;
+    padding: 0.52rem 0.7rem;
+    transform: none;
+    animation: none;
+  }
+  .cinemate-movie-card-topline { display: none; }
+  .cinemate-movie-card-stage { min-height: 2.7rem; height: 2.7rem; border-radius: 0.7rem; }
+  .cinemate-movie-card-clapper { width: 1.8rem; height: 1.8rem; }
+  .cinemate-movie-card-star { top: 0.25rem; right: 0.25rem; width: 0.7rem; height: 0.7rem; }
+  .cinemate-movie-card-copy { gap: 0.15rem; padding: 0; }
+  .cinemate-movie-card-copy span { font-size: 0.52rem; }
+  .cinemate-movie-card-copy strong { font-size: 0.76rem; }
+  .cinemate-mascot-caption { margin-top: -0.1rem; }
+  .home-shortcut { min-height: 5.25rem; padding: 0.8rem; }
+  .home-shortcut-copy small { font-size: 0.68rem; }
+  .home-prompt-card { min-height: 3.8rem; font-size: 0.8rem; }
+  .studio-logo-card:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 0.375rem); }
+}

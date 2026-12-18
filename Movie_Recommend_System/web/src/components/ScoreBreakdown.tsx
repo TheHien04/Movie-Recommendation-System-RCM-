@@ -1,11 +1,13 @@
 type Breakdown = Record<string, number>
 
 const LABELS: Record<string, string> = {
-  semantic: 'Semantic (Transformer)',
-  svd: 'SVD Collaborative',
-  neural: 'NeuMF Neural CF',
-  rules: 'Business Rules',
-  imdb: 'IMDb Quality',
+  semantic: 'Semantic retrieval',
+  collaborative: 'Genre persona SVD',
+  neural: 'Synthetic persona NeuMF',
+  user_cf: 'User-rating CF / popularity prior',
+  user_signal: 'Your watchlist, ratings, and activity',
+  rule: 'Metadata match',
+  rating: 'IMDb rating signal',
 }
 
 export function ScoreBreakdown({ breakdown, score }: { breakdown: Breakdown; score?: number | null }) {

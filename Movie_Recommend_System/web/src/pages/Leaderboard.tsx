@@ -10,15 +10,24 @@ const GENRES = ['', 'action', 'comedy', 'drama', 'horror', 'romance', 'sci-fi', 
 export function Leaderboard() {
   const [genre, setGenre] = useState('')
   const [movies, setMovies] = useState<MovieSummary[]>([])
-  const [loading, setLoading] = useState(true)
+  const [loadedGenre, setLoadedGenre] = useState<string | null>(null)
+  const loading = loadedGenre !== genre
 
   useEffect(() => {
     document.title = 'Leaderboard — Cinemate'
-    setLoading(true)
+    let active = true
     fetchLeaderboard(genre || undefined)
-      .then(setMovies)
-      .catch(() => setMovies([]))
-      .finally(() => setLoading(false))
+      .then((nextMovies) => {
+        if (!active) return
+        setMovies(nextMovies)
+        setLoadedGenre(genre)
+      })
+      .catch(() => {
+        if (!active) return
+        setMovies([])
+        setLoadedGenre(genre)
+      })
+    return () => { active = false }
   }, [genre])
 
   return (

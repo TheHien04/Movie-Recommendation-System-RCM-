@@ -1,0 +1,3 @@
+-r requirements-prod.txt
+
+sentry-sdk[flask]>=2.0

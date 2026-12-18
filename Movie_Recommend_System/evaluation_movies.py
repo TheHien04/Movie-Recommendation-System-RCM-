@@ -10,8 +10,9 @@ import pandas as pd
 ROOT = Path(__file__).parent.absolute()
 sys.path.append(str(ROOT / "backend"))
 
+from app.ml.evaluation import recommend_for_case  # noqa: E402
+from app.ml.hybrid import HybridRecommender  # noqa: E402
 from app.ml.metrics import evaluate_ranking  # noqa: E402
-from app.services.top5movie_service import recommend_movies  # noqa: E402
 
 
 def load_test_cases(file_path: Path):
@@ -21,10 +22,11 @@ def load_test_cases(file_path: Path):
 
 def run_evaluation(test_cases, k: int = 5):
   results = []
+  hybrid = HybridRecommender()
   for idx, case in enumerate(test_cases):
     start = time.time()
     try:
-      recommendations = recommend_movies(case["input"])
+      recommendations = recommend_for_case(hybrid, case, top_n=k)
       recommended_titles = [movie["title"] for movie in recommendations]
       metrics = evaluate_ranking(recommended_titles, case.get("expected_movies", []), k=k)
       results.append({
