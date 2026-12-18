@@ -4,6 +4,14 @@ def test_search_endpoint(client):
   assert "results" in res.get_json()
 
 
+def test_search_uses_local_genre_fallback_for_vietnamese_queries(client):
+  response = client.get("/api/search?q=phim+h%C3%A0i")
+  assert response.status_code == 200
+  results = response.get_json()["results"]
+  assert results
+  assert any("comedy" in (movie["genre"] or "").casefold() for movie in results)
+
+
 def test_trending_endpoint(client):
   res = client.get("/api/trending")
   assert res.status_code == 200

@@ -2,7 +2,7 @@
 
 ## Current project report
 
-This report describes the implementation in the current repository. `Report.pdf` in this folder is the original April 2025 report and is kept as an archive; its metrics and architecture are not results for the current hybrid recommender. The current PDF is generated at `output/pdf/Cinemate_ML_Project_Report.pdf` from this Markdown source.
+This report describes the implementation in the current repository. `Legacy_Project_Report_April_2025.pdf` is retained as a historical archive; its metrics and architecture do not describe the current hybrid recommender. The maintained PDF, `Cinemate_ML_Project_Report.pdf`, is generated from this Markdown source.
 
 ## Problem and scope
 

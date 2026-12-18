@@ -28,6 +28,16 @@ test('moods page lists mood chips', async ({ page }) => {
   await expect(page.getByRole('heading', { name: /mood/i })).toBeVisible()
 })
 
+test('movie night route stays in the frontend and blends group tastes', async ({ page }) => {
+  await page.goto('/movie-night')
+  await expect(page.getByRole('heading', { level: 1, name: /find a film everyone will enjoy|tìm phim hợp gu mọi người/i })).toBeVisible()
+  const tasteFields = page.getByLabel('What films do they enjoy?')
+  await tasteFields.nth(0).fill('Thoughtful science fiction with big ideas')
+  await tasteFields.nth(1).fill('Warm comedies and heartfelt stories')
+  await page.getByRole('button', { name: 'Blend our tastes' }).click()
+  await expect(page.getByRole('heading', { name: 'A shortlist for the whole group' })).toBeVisible()
+})
+
 test('leaderboard shows ranked movies', async ({ page }) => {
   await page.goto('/leaderboard')
   await expect(page.getByRole('heading', { name: /leaderboard/i })).toBeVisible()

@@ -8,6 +8,9 @@
 ## Reporting a Vulnerability
 Email the maintainers or open a private security advisory on GitHub. Do not disclose critical issues publicly before a fix is available.
 
+## Exposed credential remediation
+An earlier commit contained a TMDB credential in the archived legacy frontend. The credential has been removed from the current source, but it remains in Git history and must be treated as compromised. Revoke it in the TMDB account and issue a replacement only through the hosting provider's server-side environment. Removing a credential from a later commit does not invalidate it or erase historical copies.
+
 ## Security Controls
 - JWT authentication with expiry (`JWT_EXPIRY_HOURS`); same-origin browser sessions use `HttpOnly`, `SameSite=Lax` cookies
 - Cross-origin static mirror keeps its bearer token in tab-scoped `sessionStorage`; production cookies require HTTPS

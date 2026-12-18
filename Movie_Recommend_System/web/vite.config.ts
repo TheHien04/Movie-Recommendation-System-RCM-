@@ -12,7 +12,7 @@ export default defineConfig({
     proxy: {
       '/api': process.env.VITE_API_PROXY_TARGET || 'http://127.0.0.1:5001',
       '/recommend': process.env.VITE_API_PROXY_TARGET || 'http://127.0.0.1:5001',
-      '/movie': process.env.VITE_API_PROXY_TARGET || 'http://127.0.0.1:5001',
+      '/movie/': process.env.VITE_API_PROXY_TARGET || 'http://127.0.0.1:5001',
       '/random_movies': process.env.VITE_API_PROXY_TARGET || 'http://127.0.0.1:5001',
     },
   },

@@ -4,9 +4,11 @@ import { Swords } from 'lucide-react'
 import { fetchRecommendations } from '../lib/api'
 import type { Recommendation } from '../lib/api'
 import { MovieCard } from '../components/MovieCard'
+import { useI18n } from '../lib/useI18n'
 
 export function MLBattle() {
-  const [query, setQuery] = useState('mind-bending sci-fi movies like Inception')
+  const { t } = useI18n()
+  const [query, setQuery] = useState(() => t('mlBattle.defaultQuery'))
   const [hybrid, setHybrid] = useState<Recommendation[]>([])
   const [rag, setRag] = useState<Recommendation[]>([])
   const [loading, setLoading] = useState(false)
@@ -35,8 +37,8 @@ export function MLBattle() {
       <div className="flex items-center gap-3">
         <Swords className="text-[#f5c518]" size={32} />
         <div>
-          <h1 className="text-4xl font-bold">ML Battle</h1>
-          <p className="mt-1 text-white/60">Side-by-side: Hybrid v3 vs RAG for the same query</p>
+          <h1 className="text-4xl font-bold">{t('mlBattle.title')}</h1>
+          <p className="mt-1 text-white/60">{t('mlBattle.subtitle')}</p>
         </div>
       </div>
 
@@ -44,18 +46,18 @@ export function MLBattle() {
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Enter a recommendation query..."
+          placeholder={t('mlBattle.placeholder')}
           className="flex-1 bg-transparent py-3 outline-none"
         />
         <button type="submit" disabled={loading} className="rounded-xl bg-[#f5c518] px-6 font-semibold text-black disabled:opacity-50">
-          {loading ? 'Battling...' : 'Compare'}
+          {loading ? t('mlBattle.running') : t('mlBattle.compare')}
         </button>
       </form>
 
       {(hybrid.length > 0 || rag.length > 0) && (
         <div className="mt-10 grid gap-8 lg:grid-cols-2">
-          <BattleColumn title="Hybrid v3" subtitle="Semantic + genre personas + MMR" movies={hybrid} accent="emerald" />
-          <BattleColumn title="RAG" subtitle="LLM retrieval-augmented generation" movies={rag} accent="violet" />
+          <BattleColumn title="Hybrid v3" subtitle={t('mlBattle.hybridSubtitle')} movies={hybrid} accent="emerald" />
+          <BattleColumn title="RAG" subtitle={t('mlBattle.ragSubtitle')} movies={rag} accent="violet" />
         </div>
       )}
     </div>

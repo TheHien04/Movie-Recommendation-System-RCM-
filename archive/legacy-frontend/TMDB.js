@@ -1,4 +1,6 @@
-const API_KEY = '738f8682fc5143163b145d03a2016b0b'; // Thay bằng key bảo mật
+// Archived frontend: credentials are intentionally absent. Use the active
+// backend TMDB proxy instead of exposing API keys in browser code.
+const API_KEY = '';
 const BASE_URL = 'https://api.themoviedb.org/3/';
 let currentMovieId = 19995; // Mặc định là Avatar (2009)
 
@@ -24,6 +26,7 @@ function getQueryParam(param) {
 }
 
 async function searchMovieByTitle(title) {
+    if (!API_KEY) return;
     try {
         const response = await fetch(`${BASE_URL}search/movie?api_key=${API_KEY}&language=vi-VN&query=${encodeURIComponent(title)}`);
         const data = await response.json();
@@ -41,6 +44,7 @@ async function searchMovieByTitle(title) {
 
 
 async function fetchMovieData(movieId) {
+    if (!API_KEY) return;
     try {
         const response = await fetch(`${BASE_URL}movie/${movieId}?api_key=${API_KEY}&language=vi-VN&append_to_response=videos,credits,images`);
         const data = await response.json();
@@ -80,6 +84,7 @@ async function fetchMovieData(movieId) {
 }
 
 async function searchMovie() {
+    if (!API_KEY) return;
     const query = document.getElementById("search-input").value.trim();
     if (!query) return;
 

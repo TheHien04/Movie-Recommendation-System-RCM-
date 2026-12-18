@@ -83,6 +83,11 @@ def _rule_based_extract(user_input: str) -> dict:
   return {"actors": actors, "genres": genres, "directors": directors}
 
 
+def extract_rule_requirements(user_input: str) -> dict:
+  """Extract supported genre, cast, and director terms without external AI."""
+  return _rule_based_extract(user_input)
+
+
 def _contains_phrase(text: str, phrase: str) -> bool:
   return re.search(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", text, flags=re.IGNORECASE) is not None
 

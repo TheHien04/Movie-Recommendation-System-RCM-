@@ -25,7 +25,7 @@ from reportlab.platypus import (
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "Report" / "Report.md"
-OUTPUT = ROOT / "output" / "pdf" / "Cinemate_ML_Project_Report.pdf"
+OUTPUT = ROOT / "Report" / "Cinemate_ML_Project_Report.pdf"
 PAGE_WIDTH, PAGE_HEIGHT = A4
 MARGIN = 0.68 * inch
 ACCENT = colors.HexColor("#0D736F")

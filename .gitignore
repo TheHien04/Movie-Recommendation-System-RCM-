@@ -9,19 +9,28 @@ htmlcov/
 .pytest_cache/
 .ruff_cache/
 
-# Env & secrets (never commit)
+# Env & secrets (never commit; keep safe templates)
 .env
-.env.local
+.env.*
 **/.env
 !**/.env.example
 *.pem
 *.key
+*.key.*
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
 credentials.json
 secrets.json
 
-# Database
-**/cinemate.db
-**/cinemate.db-journal
+# Local databases and backups
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
 Movie_Recommend_System/backend/backups/
 
 # Node
